@@ -101,12 +101,19 @@ export interface GameState {
   updatedAt: number;
 }
 
+export interface PermitRecord {
+  code: string;
+  valid: boolean;
+  message: string;
+}
+
 export interface SpecialActivity {
   id: string;
   title: string;
   speech: string;
   steps: readonly string[];
   code: string;
-  failureMessage: string;
+  permits: readonly PermitRecord[];
+  unknownMessage: string;
   successMessage: string;
 }

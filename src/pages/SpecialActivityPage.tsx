@@ -19,7 +19,6 @@ import { secretaryPortrait, specialActivity } from "@/data/specialActivity";
 import { useGameProgress } from "@/hooks/useGameProgress";
 import { matchesCode } from "@/lib/answerValidation";
 import { animateEntrance, shakeElement } from "@/lib/motion";
-import { WALKTHROUGH } from "@/lib/walkthrough";
 import { cn } from "@/lib/utils";
 
 const schema = z.object({
@@ -144,13 +143,14 @@ function PermitDialog({
   onNext: () => void;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
-  const [message, setMessage] = useState<string | null>(null);
+  const [failure, setFailure] = useState<PermitFailure>(null);
   const [attempt, setAttempt] = useState(0);
   const lock = useRef(false);
+  const title = found ? "Допуск действителен" : failure?.kind === "invalid" ? "Допуск недействителен" : "Проверка подлинности допуска";
 
   useEffect(() => {
     if (open) return;
-    setMessage(null);
+    setFailure(null);
     lock.current = false;
     setAttempt((value) => value + 1);
   }, [open]);
@@ -159,8 +159,8 @@ function PermitDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-popover text-ink sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="pr-8 font-display text-3xl text-ink">Проверка подлинности допуска</DialogTitle>
-          {found ? null : (
+          <DialogTitle className="pr-8 font-display text-3xl text-ink">{title}</DialogTitle>
+          {found || failure?.kind === "invalid" ? null : (
             <DialogDescription className="text-ink/70">
               Введите регистрационный номер найденного документа
             </DialogDescription>
@@ -177,39 +177,52 @@ function PermitDialog({
             </Button>
           </div>
         ) : (
-          <PermitForm
-            key={attempt}
-            formRef={formRef}
-            message={message}
-            lock={lock}
-            onReject={() => {
-              setMessage(specialActivity.failureMessage);
-              shakeElement(formRef.current);
-            }}
-            onAccept={() => {
-              if (lock.current) return;
-              lock.current = true;
-              setMessage(null);
-              onAccept();
-            }}
-          />
+          <>
+            {failure?.kind === "invalid" ? (
+              <DialogDescription className="font-display text-lg leading-snug text-ink">«{failure.message}»</DialogDescription>
+            ) : null}
+            <PermitForm
+              key={attempt}
+              formRef={formRef}
+              message={failure?.kind === "unknown" ? specialActivity.unknownMessage : null}
+              lock={lock}
+              onInvalid={(message) => {
+                setFailure({ kind: "invalid", message });
+                shakeElement(formRef.current);
+              }}
+              onUnknown={() => {
+                setFailure({ kind: "unknown" });
+                shakeElement(formRef.current);
+              }}
+              onAccept={() => {
+                if (lock.current) return;
+                lock.current = true;
+                setFailure(null);
+                onAccept();
+              }}
+            />
+          </>
         )}
       </DialogContent>
     </Dialog>
   );
 }
 
+type PermitFailure = { kind: "invalid"; message: string } | { kind: "unknown" } | null;
+
 function PermitForm({
   formRef,
   message,
   lock,
-  onReject,
+  onInvalid,
+  onUnknown,
   onAccept,
 }: {
   formRef: RefObject<HTMLFormElement | null>;
   message: string | null;
   lock: RefObject<boolean>;
-  onReject: () => void;
+  onInvalid: (message: string) => void;
+  onUnknown: () => void;
   onAccept: () => void;
 }) {
   const form = useForm<z.infer<typeof schema>>({
@@ -224,13 +237,14 @@ function PermitForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (lock.current) return;
-        if (WALKTHROUGH) {
-          onAccept();
-          return;
-        }
         void form.handleSubmit((values) => {
-          if (!matchesCode(values.answer, specialActivity.code)) {
-            onReject();
+          const permit = specialActivity.permits.find((item) => matchesCode(values.answer, item.code));
+          if (!permit) {
+            onUnknown();
+            return;
+          }
+          if (!permit.valid) {
+            onInvalid(permit.message);
             return;
           }
           onAccept();
@@ -246,7 +260,7 @@ function PermitForm({
           autoCorrect="off"
           spellCheck={false}
           placeholder="Введите номер документа"
-          className="h-11 text-base"
+          className="h-11 border-[#D7AD62] bg-white text-base outline-1 outline-[#D7AD62] outline-solid"
           aria-invalid={Boolean(form.formState.errors.answer) || undefined}
           {...form.register("answer")}
         />
