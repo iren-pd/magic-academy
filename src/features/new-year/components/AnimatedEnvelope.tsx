@@ -45,67 +45,64 @@ export function AnimatedEnvelope({
           transformStyle: "preserve-3d",
         }}
       >
-        <img
-          src={newYearAssets.envelopeBack}
-          alt=""
-          className="absolute inset-0 h-full w-full object-contain"
-          draggable={false}
-        />
-        <div
-          className="absolute"
-          style={{
-            width: envelopeLayout.flap.width,
-            left: envelopeLayout.flap.left,
-            top: envelopeLayout.flap.top,
-            transform: `rotate(${envelopeLayout.flap.alignRotate}deg)`,
-            transformOrigin: envelopeLayout.flap.alignOrigin,
-            transformStyle: "preserve-3d",
-          }}
-        >
+        <div data-envelope-assembly className="absolute inset-0 opacity-0">
           <img
-            ref={flapRef}
-            src={newYearAssets.envelopeFlap}
+            src={newYearAssets.envelopeBack}
             alt=""
-            className="block h-auto w-full max-w-none"
-            style={{ transformOrigin: envelopeLayout.flap.hingeOrigin }}
+            className="absolute inset-0 h-full w-full object-contain"
+            draggable={false}
+          />
+          <div
+            className="absolute"
+            style={{
+              width: envelopeLayout.flap.width,
+              left: envelopeLayout.flap.left,
+              top: envelopeLayout.flap.top,
+              transform: `rotate(${envelopeLayout.flap.alignRotate}deg)`,
+              transformOrigin: envelopeLayout.flap.alignOrigin,
+              transformStyle: "preserve-3d",
+            }}
+          >
+            <img
+              ref={flapRef}
+              src={newYearAssets.envelopeFlap}
+              alt=""
+              className="block h-auto w-full max-w-none"
+              style={{ transformOrigin: envelopeLayout.flap.hingeOrigin }}
+              draggable={false}
+            />
+          </div>
+          <div
+            ref={pocketRef}
+            className="absolute z-[2] overflow-hidden"
+            style={{
+              width: envelopeLayout.pocket.width,
+              left: envelopeLayout.pocket.left,
+              top: envelopeLayout.pocket.top,
+              height: envelopeLayout.pocket.height,
+            }}
+          >
+            <img
+              ref={paperRef}
+              src={newYearAssets.paper}
+              alt=""
+              className="absolute h-auto max-w-none"
+              style={{ width: envelopeLayout.paper.width, left: envelopeLayout.paper.left, top: envelopeLayout.paper.startTop }}
+              draggable={false}
+            />
+          </div>
+          <img
+            src={newYearAssets.envelopeFront}
+            alt=""
+            className="pointer-events-none absolute inset-0 z-[3] h-full w-full object-contain"
             draggable={false}
           />
         </div>
-        <div
-          ref={pocketRef}
-          className="absolute z-[2] overflow-hidden"
-          style={{
-            width: envelopeLayout.pocket.width,
-            left: envelopeLayout.pocket.left,
-            top: envelopeLayout.pocket.top,
-            height: envelopeLayout.pocket.height,
-          }}
-        >
-          <img
-            ref={paperRef}
-            src={newYearAssets.paper}
-            alt=""
-            className="absolute h-auto max-w-none"
-            style={{ width: envelopeLayout.paper.width, left: envelopeLayout.paper.left, top: envelopeLayout.paper.startTop }}
-            draggable={false}
-          />
-        </div>
-        <img
-          src={newYearAssets.envelopeFront}
-          alt=""
-          className="pointer-events-none absolute inset-0 z-[3] h-full w-full object-contain"
-          draggable={false}
-        />
         <img
           ref={closedRef}
           src={newYearAssets.envelope}
           alt=""
-          className="absolute z-[4] h-auto max-w-none"
-          style={{
-            width: envelopeLayout.closed.width,
-            left: envelopeLayout.closed.left,
-            top: envelopeLayout.closed.top,
-          }}
+          className="absolute inset-0 z-[4] h-full w-full object-contain"
           draggable={false}
         />
         <div

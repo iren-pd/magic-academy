@@ -13,6 +13,10 @@ function showNode(node: HTMLElement | null): void {
   gsap.set(node, { autoAlpha: 1 });
 }
 
+function envelopeAssembly(scene: NewYearSceneNodes): HTMLElement | null {
+  return scene.envelope?.querySelector<HTMLElement>("[data-envelope-assembly]") ?? null;
+}
+
 export function createNewYearTimeline(scene: NewYearSceneNodes, options: SequenceOptions): gsap.core.Timeline {
   const reduced = prefersReducedMotion();
   const timeline = gsap.timeline({
@@ -24,6 +28,7 @@ export function createNewYearTimeline(scene: NewYearSceneNodes, options: Sequenc
   gsap.set(scene.castleBackground, { autoAlpha: 0 });
   gsap.set(scene.envelope, { autoAlpha: 0, scale: 0.8, y: 28 });
   gsap.set(scene.closedEnvelope, { autoAlpha: 1 });
+  gsap.set(envelopeAssembly(scene), { autoAlpha: 0 });
   gsap.set(scene.flap, { rotateX: envelopeLayout.flap.closedRotateX, transformOrigin: envelopeLayout.flap.hingeOrigin });
   gsap.set(scene.glow, { autoAlpha: 0, scale: 0.8 });
   gsap.set(scene.sealParticles, { autoAlpha: 0 });
@@ -70,6 +75,7 @@ export function createOpeningTimeline(scene: NewYearSceneNodes, options: Sequenc
   gsap.set(scene.castleBackground, { autoAlpha: 1 });
   gsap.set(scene.envelope, { autoAlpha: 1, scale: 1, y: 0 });
   gsap.set(scene.closedEnvelope, { autoAlpha: 1 });
+  gsap.set(envelopeAssembly(scene), { autoAlpha: 0 });
   gsap.set(scene.flap, { rotateX: envelopeLayout.flap.closedRotateX, transformOrigin: envelopeLayout.flap.hingeOrigin });
   gsap.set(scene.slidingPaper, { top: envelopeLayout.paper.startTop, y: 0, autoAlpha: 1 });
   gsap.set(scene.letter, { autoAlpha: 0, scale: 0.74, y: 42, xPercent: 0, yPercent: 0 });
@@ -86,6 +92,7 @@ export function createOpeningTimeline(scene: NewYearSceneNodes, options: Sequenc
 
   timeline
     .add(() => options.onPhase("opening"))
+    .to(envelopeAssembly(scene), { autoAlpha: 1, duration: 0.45, ease: "power2.inOut" }, 0)
     .to(scene.closedEnvelope, { autoAlpha: 0, duration: 0.55, ease: "power2.inOut" }, 0)
     .to(scene.flap, { rotateX: envelopeLayout.flap.openRotateX, duration: 0.9, ease: "power2.inOut" }, 0.1)
     .add(() => {
