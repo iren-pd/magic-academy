@@ -98,7 +98,7 @@ export function OrganizerPanel() {
         <div className="space-y-5 overflow-y-auto px-5 py-4">
           {WALKTHROUGH ? (
             <p className="rounded-2xl border border-festive/30 bg-festive/8 px-3 py-2 text-sm text-burgundy">
-              Просмотр включён: любая сдача пропускает дальше, таймер не ждёт. Перед вечеринкой поставьте WALKTHROUGH в false.
+              Локальный просмотр: часть сдач пропускает дальше, таймер не ждёт. В опубликованной версии этого режима нет.
             </p>
           ) : null}
           {state.timerBypass ? (
