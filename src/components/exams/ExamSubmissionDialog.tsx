@@ -515,11 +515,11 @@ function ThreeAnswersForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (lock.current) return;
-        if (WALKTHROUGH) {
-          onAccept();
-          return;
-        }
         void form.handleSubmit((values) => {
+          if (WALKTHROUGH) {
+            onAccept();
+            return;
+          }
           const ok = matchesThree([values.first, values.second, values.third], answers, orderMatters);
           if (!ok) {
             onReject();
