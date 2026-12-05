@@ -27,11 +27,11 @@ export function WelcomePage() {
       >
         <img
           src={directorSrc}
-          alt="Альберт Снегов, директор академии"
+          alt="Альберик Снегов, директор академии"
           className="h-full w-full object-contain object-left-bottom"
         />
         <figcaption className="absolute bottom-[4vh] left-3 w-max max-w-[calc(100%-1.5rem)] rounded-full border border-[#D7AD62] bg-[rgba(255,248,236,0.96)] px-4 py-1.5 text-center text-sm whitespace-nowrap text-[#6D2637] shadow-[0_8px_20px_rgba(73,59,53,0.12)] lg:bottom-[6vh] lg:left-6">
-          Альберт Снегов · Директор Академии
+          Альберик Снегов · Директор Академии
         </figcaption>
       </figure>
       <main
@@ -48,10 +48,11 @@ export function WelcomePage() {
             Академия новогоднего волшебства
           </p>
           <h1 className="mt-2 font-display text-4xl leading-[0.95] text-[#6D2637] sm:text-5xl">Ну что, будущие волшебники?</h1>
-          <p className="mt-4 max-w-lg text-base leading-relaxed sm:text-lg">
-            О, вы всё-таки добрались! Замечательно. Преподаватели уже потеряли надежду. Восемь кафедр ждут вас.
-            Постарайтесь хотя бы ничего не взорвать!
-          </p>
+          <div className="mt-4 max-w-lg space-y-2 text-base leading-snug sm:text-lg">
+            <p>Ну что, все салаты попробовали? Желания под бой курантов загадали? Бокалы подняли? Замечательно!</p>
+            <p>Преподаватели уже потеряли надежду. Восемь кафедр ждут вас.</p>
+            <p>Ну что ж, не будем терять времени. И постарайтесь хотя бы ничего не взорвать!</p>
+          </div>
           <Button type="button" variant="gold" size="academy" className="mt-6 w-fit" onClick={startFirstExam}>
             Начать обучение
           </Button>
