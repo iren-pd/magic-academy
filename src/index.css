@@ -375,12 +375,6 @@
     padding-bottom: 0;
   }
 
-  .special-grid {
-    grid-template-rows: minmax(0, 12%) minmax(0, 1fr);
-    gap: 0.35rem;
-    padding-bottom: 0;
-  }
-
   .exam-grid .exam-quote {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -400,20 +394,6 @@
     margin-top: 0;
     font-size: 12px;
     line-height: 1.25;
-  }
-
-  .special-grid h1 {
-    font-size: 1.25rem;
-  }
-
-  .special-grid button {
-    height: 2.25rem;
-  }
-
-  .special-grid form,
-  .special-grid .glass-panel {
-    padding-top: 0.4rem;
-    padding-bottom: 0.4rem;
   }
 
   .grad-grid {

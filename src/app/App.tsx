@@ -35,7 +35,11 @@ function AcademyApp() {
   return (
     <>
       <AcademyLayout>
-        <SceneTransition sceneKey={sceneKey} exam={state.screen === "exam"} welcome={state.screen === "welcome"}>
+        <SceneTransition
+          sceneKey={sceneKey}
+          exam={state.screen === "exam" || state.screen === "special" || state.screen === "graduation"}
+          welcome={state.screen === "welcome"}
+        >
           {state.screen === "welcome" ? <WelcomePage /> : null}
           {state.screen === "exam" ? <ExamPage /> : null}
           {state.screen === "special" ? <SpecialActivityPage /> : null}

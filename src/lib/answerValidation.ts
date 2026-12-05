@@ -87,6 +87,6 @@ export function describeAllAnswers(): string {
   const examLines = exams.map(
     (exam) => `${exam.number}. ${exam.department}: ${describeValidation(exam.validation)}`,
   );
-  return [...examLines, `Допуск: ${specialActivity.code}`, `Загадка допуска: ${specialActivity.riddle}`].join("\n");
+  return [...examLines, `Допуск: ${specialActivity.code}`].join("\n");
 }
 

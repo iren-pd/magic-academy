@@ -104,9 +104,9 @@ export interface GameState {
 export interface SpecialActivity {
   id: string;
   title: string;
-  announcement: string;
+  speech: string;
   steps: readonly string[];
-  riddle: string;
-  privateNote: string;
   code: string;
+  failureMessage: string;
+  successMessage: string;
 }
