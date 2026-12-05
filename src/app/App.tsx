@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { ExamPage } from "@/components/exams/ExamPage";
 import { AcademyLayout } from "@/components/layout/AcademyLayout";
 import { SceneTransition } from "@/components/layout/SceneTransition";
@@ -17,6 +17,10 @@ function AcademyApp() {
   const prologue = useNewYearState();
   const resetEpoch = useSyncExternalStore(subscribeNewYearState, getNewYearResetEpoch, getNewYearResetEpoch);
   const { state, jumpToScreen } = useGameProgress();
+
+  useEffect(() => {
+    document.title = prologue.invitationAccepted ? "Академия новогоднего волшебства" : "Новогоднее волшебство";
+  }, [prologue.invitationAccepted]);
 
   if (!prologue.invitationAccepted) {
     return (
