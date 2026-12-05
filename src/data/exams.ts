@@ -122,12 +122,12 @@ export const exams: readonly ExamDefinition[] = [
     professorId: "professor-intuition",
     backgroundImage: "assets/backgrounds/academy-intuition.png",
     instructions: [
-      "Найдите подвешенные на лентах загадочные предметы.",
-      "По очереди выбирайте предметы и перерезайте их ленты.",
-      "Среди предметов спрятано кодовое слово. Найдите его и введите при сдаче экзамена.",
+      "По очереди выбирайте и перерезайте ленточки.",
+      "Забирайте выпавшие сюрпризы.",
+      "Если вам досталась карточка, сотрите её защитное покрытие монеткой.",
+      "Проверьте открывшееся слово.",
     ],
-    closingNote: "Все полученные призы можете оставить себе.",
-    validation: { type: "SECRET_WORD", answers: ["удача"] },
+    validation: { type: "SECRET_WORD", answers: ["ИНЕЙ"] },
   },
   {
     id: "elements",

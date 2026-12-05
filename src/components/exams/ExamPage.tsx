@@ -111,7 +111,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
             <ExamInstructions
               exam={exam}
               dense={compact}
-              title={exam.id === "artifacts" ? "Практическое задание" : undefined}
+              title={exam.id === "artifacts" || exam.id === "intuition" ? "Практическое задание" : undefined}
             />
           </div>
           {timed ? (

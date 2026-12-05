@@ -89,7 +89,7 @@ export function ExamSubmissionDialog({
   function reject() {
     setMessage(
       exam.id === "intuition"
-        ? "Интуиция — дело тонкое. Попробуйте ещё раз!"
+        ? "Увы, интуиция сыграла с вами небольшую шутку. Испытайте удачу ещё раз!"
         : exam.id === "elements"
           ? "Хм… Нет, это не то слово. Продолжайте эксперимент!"
           : exam.id === "artifacts"
@@ -121,7 +121,7 @@ export function ExamSubmissionDialog({
                   ? "Расшифровка древнего послания"
                   : "Сдача экзамена"}
           </DialogTitle>
-          {passed && (exam.id === "elements" || exam.id === "artifacts") ? null : (
+          {passed && (exam.id === "elements" || exam.id === "artifacts" || exam.id === "intuition") ? null : (
             <DialogDescription className="text-ink/70">
               {passed
                 ? "Ведомость уже обновлена."
@@ -149,6 +149,16 @@ export function ExamSubmissionDialog({
               <ApprovedStamp />
               <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
                 «Великолепно! Артефакты восстановлены, послание расшифровано, а моя репутация спасена! Превосходная работа, студенты. Экзамен сдан!»
+              </DialogDescription>
+              <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
+                {nextLabel(exam)}
+              </Button>
+            </div>
+          ) : exam.id === "intuition" ? (
+            <div className="flex flex-col items-center gap-4 py-2 text-center">
+              <ApprovedStamp />
+              <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
+                «Поразительно! Ваша интуиция действительно обладает магической силой. Экзамен сдан!»
               </DialogDescription>
               <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
                 {nextLabel(exam)}
@@ -241,7 +251,7 @@ function AnswerForm({
       placeholder={exam.id === "elements" || exam.id === "artifacts" ? "Секретное слово" : undefined}
       submitLabel={exam.id === "elements" ? "Подтвердить" : exam.id === "artifacts" ? "Проверить" : undefined}
       fieldLabel={exam.id === "elements" || exam.id === "artifacts" ? "Секретное слово" : undefined}
-      enforce={exam.id === "artifacts"}
+      enforce={exam.id === "artifacts" || exam.id === "intuition"}
       fieldClassName={
         exam.id === "artifacts" ? "h-11 border-[#D7AD62] bg-white text-base outline-1 outline-[#D7AD62] outline-solid" : undefined
       }
