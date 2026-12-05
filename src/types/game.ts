@@ -78,6 +78,7 @@ export interface ExamDefinition {
   professorId: ProfessorId;
   instructions: readonly string[];
   validation: ExamValidation;
+  closingNote?: string;
   /** Public-folder path, without the Vite base, for example `assets/backgrounds/academy-accuracy.png`. */
   backgroundImage?: string;
   safetyNote?: string;
