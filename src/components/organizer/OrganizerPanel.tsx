@@ -8,6 +8,7 @@ import { useAlchemySlots } from "@/components/exams/AlchemyIngredientGenerator";
 import { useCongratulationSlots } from "@/components/exams/AbsurdWordsGenerator";
 import { exams } from "@/data/exams";
 import { specialActivity } from "@/data/specialActivity";
+import { acceptNewYearInvitation, useNewYearState } from "@/features/new-year/utils/newYearStorage";
 import { useGameProgress } from "@/hooks/useGameProgress";
 import { describeAllAnswers, describeValidation } from "@/lib/answerValidation";
 import { WALKTHROUGH } from "@/lib/walkthrough";
@@ -36,6 +37,7 @@ const screenLabels = {
 export function OrganizerPanel() {
   const progress = useGameProgress();
   const { state } = progress;
+  const prologue = useNewYearState();
   const alchemySlots = useAlchemySlots();
   const congratulationSlots = useCongratulationSlots();
   const [open, setOpen] = useState(false);
@@ -63,6 +65,11 @@ export function OrganizerPanel() {
   useEffect(() => {
     if (open) closeRef.current?.focus();
   }, [open]);
+
+  function openScene(go: () => void) {
+    go();
+    acceptNewYearInvitation();
+  }
 
   async function copyAnswers() {
     try {
@@ -101,6 +108,11 @@ export function OrganizerPanel() {
               Локальный просмотр: часть сдач пропускает дальше, таймер не ждёт. В опубликованной версии этого режима нет.
             </p>
           ) : null}
+          {!prologue.invitationAccepted ? (
+            <p className="rounded-2xl border border-gold/50 bg-gold/15 px-3 py-2 text-sm text-burgundy">
+              Первый таймер ещё идёт. Переходы ниже открывают любую кафедру, не дожидаясь его.
+            </p>
+          ) : null}
           {state.timerBypass ? (
             <p className="rounded-2xl border border-gold/50 bg-gold/15 px-3 py-2 text-sm text-burgundy">
               Таймеры выключены для проверки.
@@ -136,13 +148,13 @@ export function OrganizerPanel() {
             {state.timerBypass ? "Таймеры выключены" : "Выключить таймеры для проверки"}
           </Button>
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => progress.jumpToScreen("welcome")}>
+            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToScreen("welcome"))}>
               На приветствие
             </Button>
-            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => progress.jumpToScreen("special")}>
+            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToScreen("special"))}>
               К допуску
             </Button>
-            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => progress.jumpToScreen("graduation")}>
+            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToScreen("graduation"))}>
               На выпуск
             </Button>
             <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => void copyAnswers()}>
@@ -213,7 +225,7 @@ export function OrganizerPanel() {
                     <p className="mt-1 text-sm text-burgundy">{describeValidation(validation)}</p>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <Button type="button" size="sm" variant="outline" className="border-gold/40 text-ink" onClick={() => progress.jumpToExam(index)}>
+                    <Button type="button" size="sm" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToExam(index))}>
                       Перейти
                     </Button>
                     <Button type="button" size="sm" variant="outline" className="border-gold/40 text-ink" onClick={() => progress.markExamCompleted(exam.id)} disabled={done}>
