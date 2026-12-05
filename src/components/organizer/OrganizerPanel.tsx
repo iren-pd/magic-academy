@@ -8,7 +8,7 @@ import { useAlchemySlots } from "@/components/exams/AlchemyIngredientGenerator";
 import { useCongratulationSlots } from "@/components/exams/AbsurdWordsGenerator";
 import { exams } from "@/data/exams";
 import { specialActivity } from "@/data/specialActivity";
-import { acceptNewYearInvitation, useNewYearState } from "@/features/new-year/utils/newYearStorage";
+import { acceptNewYearInvitation, resetNewYearPrologue, useNewYearState } from "@/features/new-year/utils/newYearStorage";
 import { useGameProgress } from "@/hooks/useGameProgress";
 import { describeAllAnswers, describeValidation } from "@/lib/answerValidation";
 import { WALKTHROUGH } from "@/lib/walkthrough";
@@ -148,6 +148,11 @@ export function OrganizerPanel() {
             {state.timerBypass ? "Таймеры выключены" : "Выключить таймеры для проверки"}
           </Button>
           <div className="flex flex-wrap gap-2">
+            {prologue.invitationAccepted ? (
+              <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => resetNewYearPrologue()}>
+                К первому таймеру
+              </Button>
+            ) : null}
             <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToScreen("welcome"))}>
               На приветствие
             </Button>
