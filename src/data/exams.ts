@@ -38,10 +38,10 @@ export const exams: readonly ExamDefinition[] = [
     validation: {
       type: "COLOR_DIGITS",
       digits: {
-        red: "3",
-        blue: "7",
-        yellow: "1",
-        green: "9",
+        red: "2",
+        blue: "0",
+        yellow: "2",
+        green: "7",
       },
     },
   },

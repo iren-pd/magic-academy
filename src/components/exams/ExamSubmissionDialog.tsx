@@ -251,7 +251,7 @@ function ColorDigitsForm({
     const digit = raw.replace(/\D/g, "").slice(-1);
     setValues((current) => ({ ...current, [key]: digit }));
     setMessage(null);
-    if (digit && index < colorDigitFields.length - 1) focusAt(index + 1);
+    if (digit !== "" && index < colorDigitFields.length - 1) focusAt(index + 1);
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>, index: number) {
@@ -279,7 +279,7 @@ function ColorDigitsForm({
       const next = { ...current };
       colorDigitFields.forEach((field, fieldIndex) => {
         const digit = pasted[fieldIndex - index];
-        if (fieldIndex >= index && digit) next[field.key] = digit;
+        if (fieldIndex >= index && digit !== undefined && digit !== "") next[field.key] = digit;
       });
       return next;
     });
@@ -294,10 +294,6 @@ function ColorDigitsForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (lock.current) return;
-        if (WALKTHROUGH) {
-          onAccept();
-          return;
-        }
         const incomplete = colorDigitFields.some((field) => !isSingleDigit(values[field.key]));
         if (incomplete) {
           setMessage("Профессор Прицелов насчитал только часть шифра. Где остальные цифры?");
