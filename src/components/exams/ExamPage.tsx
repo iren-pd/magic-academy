@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 function nextLabel(examNumber: number): string {
   if (examNumber < 7) return "Следующая кафедра";
   if (examNumber === 7) return "К поиску допуска";
-  return "На выпускную церемонию";
+  return "К директору Академии";
 }
 
 export function ExamPage() {
@@ -53,6 +53,8 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
   const wordsReady = exam.id !== "literature" || congratulationSlots.every((slot) => slot !== null);
   const faceLocked = exam.id === "physiognomy" && !physiognomyTimer.ready;
   const canSubmit = alchemyReady && wordsReady && !faceLocked;
+  const wideScene = exam.id === "intuition" || exam.id === "elements";
+  const speech = professor.speech.split("\n\n");
 
   return (
     <div ref={rootRef} className="relative min-h-svh">
@@ -61,6 +63,8 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
         id="main"
         className={cn(
           "exam-scene relative grid min-h-svh w-full content-start grid-cols-1 items-start gap-4 overflow-clip py-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:items-center lg:gap-[clamp(24px,3vw,56px)] lg:py-8 lg:[align-content:safe_center]",
+          wideScene &&
+            "exam-scene-intuition h-svh max-h-svh overflow-hidden py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,44vw)] lg:py-0 lg:pr-[clamp(24px,3vw,56px)]",
         )}
       >
         <div aria-hidden="true" className="hidden lg:block" />
@@ -72,20 +76,32 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
               ? "exam-panel-alchemy"
               : exam.id === "literature"
                 ? "exam-panel-literature"
-                : "gap-3 px-6 py-6 lg:gap-4 lg:p-7",
+                : exam.id === "elements"
+                  ? "exam-panel-intuition gap-2 px-5 py-3 lg:w-[44vw] lg:max-w-[44vw] lg:gap-2 lg:px-5 lg:py-3"
+                  : exam.id === "intuition"
+                    ? "exam-panel-intuition gap-3 px-6 py-5 lg:w-[44vw] lg:max-w-[44vw] lg:gap-3 lg:p-6"
+                    : "gap-3 px-6 py-6 lg:gap-4 lg:p-7",
           )}
         >
           <div data-enter="right" className="exam-copy shrink-0">
             <h1 className="font-display text-[clamp(2rem,2.5vw,2.5rem)] leading-[0.98] text-[#7D263C]">{exam.department}</h1>
-            <p className="mt-2 text-[clamp(0.94rem,1.05vw,1.06rem)] leading-snug text-[#31745A]">
+            <p className={cn("text-[clamp(0.94rem,1.05vw,1.06rem)] leading-snug text-[#31745A]", exam.id === "elements" ? "mt-1" : "mt-2")}>
               {professor.name}, {professor.title}
             </p>
-            <blockquote className="mt-2 font-display text-[clamp(1.06rem,1.25vw,1.2rem)] leading-relaxed text-[#3A241C]">
-              «{professor.speech}»
+            <blockquote className={cn("font-display text-[clamp(1.06rem,1.25vw,1.2rem)] text-[#3A241C]", exam.id === "elements" ? "mt-1.5 leading-snug" : "mt-2 leading-relaxed")}>
+              {speech.length > 1
+                ? speech.map((paragraph, index) => (
+                    <p key={paragraph} className={index === 0 ? undefined : exam.id === "elements" ? "mt-1.5" : "mt-2"}>
+                      {index === 0 ? "«" : null}
+                      {paragraph}
+                      {index === speech.length - 1 ? "»" : null}
+                    </p>
+                  ))
+                : `«${professor.speech}»`}
             </blockquote>
           </div>
           <div data-enter="fade" className="min-h-0 shrink-0">
-            <ExamInstructions exam={exam} />
+            <ExamInstructions exam={exam} dense={exam.id === "elements"} />
           </div>
           {timed ? (
             <div data-enter="fade" className="shrink-0">
@@ -108,11 +124,28 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
             </div>
           ) : null}
           {exam.safetyNote ? (
-            <p data-enter="fade" className="shrink-0 rounded-2xl border border-[#B52E43]/25 bg-white/70 px-4 py-3 text-sm leading-relaxed text-[#7D263C]">
-              {exam.safetyNote}
-            </p>
+            exam.id === "elements" ? (
+              <blockquote data-enter="fade" className="shrink-0 rounded-2xl border border-[#D7AD62]/70 bg-white/60 px-4 py-2.5">
+                {exam.safetyNote.split("\n\n").map((part, index) => (
+                  <p
+                    key={part}
+                    className={
+                      index === 0
+                        ? "font-display text-[clamp(0.98rem,1.05vw,1.08rem)] leading-snug text-[#3A241C]"
+                        : "mt-2 text-sm leading-snug text-[#7D263C]"
+                    }
+                  >
+                    {index === 0 ? `«${part}»` : part}
+                  </p>
+                ))}
+              </blockquote>
+            ) : (
+              <p data-enter="fade" className="shrink-0 rounded-2xl border border-[#B52E43]/25 bg-white/70 px-4 py-3 text-sm leading-relaxed text-[#7D263C]">
+                {exam.safetyNote}
+              </p>
+            )
           ) : null}
-          <div data-enter="up" className="exam-submit flex shrink-0 flex-col gap-3 border-t border-[#D7AD62]/55 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div data-enter="up" className={cn("exam-submit flex shrink-0 flex-col border-t border-[#D7AD62]/55 sm:flex-row sm:items-center sm:justify-between", exam.id === "elements" ? "gap-2 pt-2" : "gap-3 pt-3")}>
             <p className="min-w-0 text-[15px] leading-snug text-[#493B35]">
               {passed
                 ? "Зачёт уже в ведомости."

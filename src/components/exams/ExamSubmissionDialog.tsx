@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ExamSuccess } from "@/components/exams/ExamSuccess";
+import { ApprovedStamp } from "@/components/layout/ApprovedStamp";
 import { ExamTimer } from "@/components/exams/ExamTimer";
 import { useExamTimer } from "@/hooks/useExamTimer";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,7 @@ const timedSchema = z.object({
 function nextLabel(examNumber: number): string {
   if (examNumber < 7) return "Следующая кафедра";
   if (examNumber === 7) return "К поиску допуска";
-  return "На выпускную церемонию";
+  return "К директору Академии";
 }
 
 function hint(exam: ExamDefinition): string {
@@ -87,7 +88,13 @@ export function ExamSubmissionDialog({
   }
 
   function reject() {
-    setMessage(rejectionLine(attempt));
+    setMessage(
+      exam.id === "intuition"
+        ? "Интуиция — дело тонкое. Попробуйте ещё раз!"
+        : exam.id === "elements"
+          ? "Хм… Нет, это не то слово. Продолжайте эксперимент!"
+          : rejectionLine(attempt),
+    );
     setAttempt((value) => value + 1);
     shakeElement(formRef.current);
   }
@@ -102,15 +109,33 @@ export function ExamSubmissionDialog({
         }
       >
         <DialogHeader>
-          <DialogTitle className="font-display text-3xl text-ink">
-            {passed ? "Зачёт поставлен" : "Сдача экзамена"}
+          <DialogTitle className={exam.id === "elements" ? "pr-8 font-display text-3xl text-ink" : "font-display text-3xl text-ink"}>
+            {passed ? "Зачёт поставлен" : exam.id === "elements" ? "Последнее испытание" : "Сдача экзамена"}
           </DialogTitle>
-          <DialogDescription className="text-ink/70">
-            {passed ? "Ведомость уже обновлена." : hint(exam)}
-          </DialogDescription>
+          {passed && exam.id === "elements" ? null : (
+            <DialogDescription className="text-ink/70">
+              {passed
+                ? "Ведомость уже обновлена."
+                : exam.id === "elements"
+                  ? "Введите секретное слово, найденное во время экзамена"
+                  : hint(exam)}
+            </DialogDescription>
+          )}
         </DialogHeader>
         {passed ? (
-          <ExamSuccess nextLabel={nextLabel(exam.number)} onNext={goNext} pending={leaving} />
+          exam.id === "elements" ? (
+            <div className="flex flex-col items-center gap-4 py-2 text-center">
+              <ApprovedStamp />
+              <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
+                «Великолепно! Все свечи, кажется, пережили эксперимент, кабинет всё ещё стоит, а у Рыжика остались усы. Экзамен сдан! Поздравляю, вы успешно завершили обучение в Академии новогоднего волшебства!»
+              </DialogDescription>
+              <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
+                {nextLabel(exam.number)}
+              </Button>
+            </div>
+          ) : (
+            <ExamSuccess nextLabel={nextLabel(exam.number)} onNext={goNext} pending={leaving} />
+          )
         ) : (
           <AnswerForm
             exam={exam}
@@ -192,6 +217,9 @@ function AnswerForm({
       isMatch={(value) =>
         validation.type === "NUMERIC_CODE" ? matchesCode(value, validation.code) : matchesPhrase(value, validation.answers)
       }
+      placeholder={exam.id === "elements" ? "Секретное слово" : undefined}
+      submitLabel={exam.id === "elements" ? "Подтвердить" : undefined}
+      fieldLabel={exam.id === "elements" ? "Секретное слово" : undefined}
     />
   );
 }
@@ -348,6 +376,9 @@ function TextAnswerForm({
   onReject,
   onAccept,
   isMatch,
+  placeholder,
+  submitLabel = "Проверить ответ",
+  fieldLabel,
 }: {
   formRef: RefObject<HTMLFormElement | null>;
   message: string | null;
@@ -356,6 +387,9 @@ function TextAnswerForm({
   onReject: () => void;
   onAccept: () => void;
   isMatch: (value: string) => boolean;
+  placeholder?: string;
+  submitLabel?: string;
+  fieldLabel?: string;
 }) {
   const form = useForm<z.infer<typeof textSchema>>({
     resolver: zodResolver(textSchema),
@@ -383,13 +417,14 @@ function TextAnswerForm({
       }}
     >
       <div className="space-y-2">
-        <Label htmlFor="exam-answer">{numeric ? "Код" : "Ответ"}</Label>
+        <Label htmlFor="exam-answer">{fieldLabel ?? (numeric ? "Код" : "Ответ")}</Label>
         <Input
           id="exam-answer"
           autoFocus
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
+          placeholder={placeholder}
           inputMode={numeric ? "numeric" : "text"}
           className="h-11 text-base"
           aria-invalid={Boolean(form.formState.errors.answer) || undefined}
@@ -403,7 +438,7 @@ function TextAnswerForm({
         </p>
       ) : null}
       <Button type="submit" variant="gold" size="academy" className="w-full">
-        Проверить ответ
+        {submitLabel}
       </Button>
     </form>
   );
