@@ -35,13 +35,6 @@ function PropMark({ prop }: { prop: CharacterProfile["portrait"]["prop"] }) {
       );
     case "quill":
       return <path d="M330 300 C348 250 372 214 356 186 C338 210 328 246 322 300 Z" fill="#f7f0e5" stroke="#d7ad62" strokeWidth="3" />;
-    case "map":
-      return (
-        <g>
-          <rect x="292" y="220" width="72" height="56" rx="6" fill="#fffaf3" stroke="#d7ad62" strokeWidth="3" />
-          <path d="M304 246 C320 236 336 258 354 244" fill="none" stroke="#7d263c" strokeWidth="2" />
-        </g>
-      );
     case "masks":
       return (
         <g>

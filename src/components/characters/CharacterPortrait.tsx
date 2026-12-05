@@ -12,7 +12,7 @@ const assetFile: Record<CharacterId, string> = {
   "professor-wrapping": "professor-wrapping.webp",
   "professor-alchemy": "professor-alchemy.webp",
   "professor-literature": "professor-literature.webp",
-  "professor-cartography": "professor-cartography.webp",
+  "professor-artifacts": "professor-artifacts.webp",
   "professor-physiognomy": "professor-physiognomy.webp",
   "professor-intuition": "professor-intuition.webp",
   "professor-elements": "professor-elements.webp",

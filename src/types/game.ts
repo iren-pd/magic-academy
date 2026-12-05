@@ -8,16 +8,16 @@ export type CharacterId =
   | "professor-wrapping"
   | "professor-alchemy"
   | "professor-literature"
-  | "professor-cartography"
+  | "professor-artifacts"
   | "professor-physiognomy"
   | "professor-intuition"
   | "professor-elements";
 
 export type ProfessorId = Exclude<CharacterId, "director">;
 
-export type GlassesStyle = "half-moon" | "round" | "monocle" | "goggles" | "crooked" | "none";
+export type GlassesStyle = "half-moon" | "round" | "monocle" | "goggles" | "none";
 
-export type PropStyle = "wand" | "orb" | "ribbon" | "flask" | "quill" | "map" | "masks" | "pendulum" | "flame";
+export type PropStyle = "wand" | "orb" | "ribbon" | "flask" | "quill" | "masks" | "pendulum" | "flame";
 
 export type HairStyle = "balding" | "swept" | "wild" | "bun" | "streak";
 
@@ -62,7 +62,6 @@ export type ExamValidation =
   | { type: "NUMERIC_CODE"; code: string }
   | { type: "COLOR_DIGITS"; digits: ColorDigits }
   | { type: "SECRET_WORD"; answers: readonly string[] }
-  | { type: "SECRET_PHRASE"; answers: readonly string[] }
   | {
       type: "THREE_TEXT_ANSWERS";
       answers: readonly [string, string, string];

@@ -5,6 +5,10 @@ export const STORAGE_KEY = "magic-academy.progress";
 
 const knownExamIds = new Set<string>(exams.map((exam) => exam.id));
 
+function rememberedExamId(id: string): string {
+  return id === "cartography" ? "artifacts" : id;
+}
+
 export function createInitialState(now = Date.now()): GameState {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -44,14 +48,17 @@ export function sanitizeState(value: unknown): GameState {
   if (data.schemaVersion !== SCHEMA_VERSION) return initial;
 
   const completedExamIds = Array.isArray(data.completedExamIds)
-    ? data.completedExamIds.filter((id): id is string => typeof id === "string" && knownExamIds.has(id))
+    ? [...new Set(data.completedExamIds.filter((id): id is string => typeof id === "string").map(rememberedExamId))].filter((id) =>
+        knownExamIds.has(id),
+      )
     : [];
 
   const examStartedAt: Record<string, number> = {};
   if (data.examStartedAt && typeof data.examStartedAt === "object") {
     for (const [id, stamp] of Object.entries(data.examStartedAt)) {
-      if (knownExamIds.has(id) && typeof stamp === "number" && Number.isFinite(stamp) && stamp > 0) {
-        examStartedAt[id] = stamp;
+      const examId = rememberedExamId(id);
+      if (knownExamIds.has(examId) && typeof stamp === "number" && Number.isFinite(stamp) && stamp > 0) {
+        examStartedAt[examId] = stamp;
       }
     }
   }
@@ -86,7 +93,20 @@ function readRaw(): unknown {
   }
 }
 
-let state = sanitizeState(readRaw());
+const rawState = readRaw();
+let state = sanitizeState(rawState);
+if (mentionsRetiredExam(rawState)) persist(state);
+
+function mentionsRetiredExam(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  const data = value as { completedExamIds?: unknown; examStartedAt?: unknown };
+  const completed = Array.isArray(data.completedExamIds) && data.completedExamIds.includes("cartography");
+  const started =
+    data.examStartedAt !== null &&
+    typeof data.examStartedAt === "object" &&
+    Object.prototype.hasOwnProperty.call(data.examStartedAt, "cartography");
+  return completed || started;
+}
 const listeners = new Set<() => void>();
 
 function persist(next: GameState) {

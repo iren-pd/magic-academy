@@ -19,7 +19,7 @@ const webpFile: Record<ProfessorId, string> = {
   "professor-wrapping": "professor-wrapping.webp",
   "professor-alchemy": "professor-alchemy.webp",
   "professor-literature": "professor-literature.webp",
-  "professor-cartography": "professor-cartography.webp",
+  "professor-artifacts": "professor-artifacts.webp",
   "professor-physiognomy": "professor-physiognomy.webp",
   "professor-intuition": "professor-intuition.webp",
   "professor-elements": "professor-elements.webp",
@@ -30,7 +30,7 @@ function professorSource(professorId: ProfessorId): string | null {
   if (professorId === "professor-wrapping") return publicAsset("assets/characters/professor-wrapping.png");
   if (professorId === "professor-alchemy") return publicAsset("assets/characters/professor-alchemy.png");
   if (professorId === "professor-literature") return publicAsset("assets/characters/professor-eloquence.png");
-  if (professorId === "professor-cartography") return publicAsset("assets/characters/professor-cartography.png");
+  if (professorId === "professor-artifacts") return publicAsset("assets/characters/professor-artifacts.png");
   if (professorId === "professor-physiognomy") return publicAsset("assets/characters/professor-physiognomy.png");
   if (professorId === "professor-intuition") return publicAsset("assets/characters/professor-experimental-intuition.png");
   if (professorId === "professor-elements") return publicAsset("assets/characters/professor-fire.png");
@@ -48,10 +48,8 @@ export function ProfessorScene(props: { professorId: ProfessorId } | { portrait:
   const title = portrait?.title ?? character?.title ?? "";
   const intuition = professorId === "professor-intuition";
   const elements = professorId === "professor-elements";
-  const pinned =
-    professorId === "professor-literature" ||
-    professorId === "professor-cartography" ||
-    professorId === "professor-physiognomy";
+  const artifacts = professorId === "professor-artifacts";
+  const pinned = professorId === "professor-literature" || professorId === "professor-physiognomy";
 
   return (
     <figure
@@ -66,9 +64,11 @@ export function ProfessorScene(props: { professorId: ProfessorId } | { portrait:
             ? "lg:bottom-0 lg:w-[min(34vw,calc(100svh*1184/1328))] lg:[aspect-ratio:1184/1328]"
             : elements
               ? "lg:bottom-0 lg:w-[min(34vw,calc(100svh*1199/1312))] lg:[aspect-ratio:1199/1312]"
-              : "lg:w-[calc((100%-clamp(24px,3vw,56px))*0.42)]",
-        pinned ? "lg:bottom-0" : portrait || intuition || elements ? null : "lg:bottom-[-1.5vh]",
-        showImage && !intuition && !elements && !portrait ? "lg:[aspect-ratio:1312/1199]" : null,
+              : artifacts
+                ? "lg:bottom-0 lg:w-[min(34vw,calc(100svh*1313/1198))] lg:[aspect-ratio:1313/1198]"
+                : "lg:w-[calc((100%-clamp(24px,3vw,56px))*0.42)]",
+        pinned ? "lg:bottom-0" : portrait || intuition || elements || artifacts ? null : "lg:bottom-[-1.5vh]",
+        showImage && !intuition && !elements && !artifacts && !portrait ? "lg:[aspect-ratio:1312/1199]" : null,
         showImage ? null : "lg:[aspect-ratio:3/4]",
       )}
     >

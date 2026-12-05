@@ -74,7 +74,6 @@ export function describeValidation(validation: ExamValidation): string {
     case "COLOR_DIGITS":
       return `красный ${validation.digits.red} · синий ${validation.digits.blue} · жёлтый ${validation.digits.yellow} · зелёный ${validation.digits.green}`;
     case "SECRET_WORD":
-    case "SECRET_PHRASE":
       return validation.answers.join(" · ");
     case "THREE_TEXT_ANSWERS":
       return `${validation.answers.join(" · ")} (${validation.orderMatters ? "порядок важен" : "порядок не важен"})`;

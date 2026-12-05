@@ -39,9 +39,10 @@ const timedSchema = z.object({
   confirmed: z.boolean().refine((value) => value, { message: "Подтверждение ещё закрыто." }),
 });
 
-function nextLabel(examNumber: number): string {
-  if (examNumber < 7) return "Следующая кафедра";
-  if (examNumber === 7) return "К поиску допуска";
+function nextLabel(exam: ExamDefinition): string {
+  if (exam.id === "artifacts") return "На следующую кафедру";
+  if (exam.number < 7) return "Следующая кафедра";
+  if (exam.number === 7) return "К поиску допуска";
   return "К директору Академии";
 }
 
@@ -53,8 +54,6 @@ function hint(exam: ExamDefinition): string {
       return "Введите четыре цифры в соответствии с цветами найденных бумажек.";
     case "SECRET_WORD":
       return "Введите секретное слово. Регистр и буква ё не имеют значения.";
-    case "SECRET_PHRASE":
-      return "Введите секретную фразу. Регистр, лишние пробелы и буква ё не имеют значения.";
     case "THREE_TEXT_ANSWERS":
       return exam.validation.orderMatters
         ? "Впишите три названия в порядке полей."
@@ -93,7 +92,9 @@ export function ExamSubmissionDialog({
         ? "Интуиция — дело тонкое. Попробуйте ещё раз!"
         : exam.id === "elements"
           ? "Хм… Нет, это не то слово. Продолжайте эксперимент!"
-          : rejectionLine(attempt),
+          : exam.id === "artifacts"
+            ? "Хм… Кажется, какой-то фрагмент оказался не на своём месте. Присмотритесь внимательнее!"
+            : rejectionLine(attempt),
     );
     setAttempt((value) => value + 1);
     shakeElement(formRef.current);
@@ -109,16 +110,26 @@ export function ExamSubmissionDialog({
         }
       >
         <DialogHeader>
-          <DialogTitle className={exam.id === "elements" ? "pr-8 font-display text-3xl text-ink" : "font-display text-3xl text-ink"}>
-            {passed ? "Зачёт поставлен" : exam.id === "elements" ? "Последнее испытание" : "Сдача экзамена"}
+          <DialogTitle
+            className={exam.id === "elements" || exam.id === "artifacts" ? "pr-8 font-display text-3xl text-ink" : "font-display text-3xl text-ink"}
+          >
+            {passed
+              ? "Зачёт поставлен"
+              : exam.id === "elements"
+                ? "Последнее испытание"
+                : exam.id === "artifacts"
+                  ? "Расшифровка древнего послания"
+                  : "Сдача экзамена"}
           </DialogTitle>
-          {passed && exam.id === "elements" ? null : (
+          {passed && (exam.id === "elements" || exam.id === "artifacts") ? null : (
             <DialogDescription className="text-ink/70">
               {passed
                 ? "Ведомость уже обновлена."
                 : exam.id === "elements"
                   ? "Введите секретное слово, найденное во время экзамена"
-                  : hint(exam)}
+                  : exam.id === "artifacts"
+                    ? "Введите секретное слово, обнаруженное в восстановленных артефактах."
+                    : hint(exam)}
             </DialogDescription>
           )}
         </DialogHeader>
@@ -130,11 +141,21 @@ export function ExamSubmissionDialog({
                 «Великолепно! Все свечи, кажется, пережили эксперимент, кабинет всё ещё стоит, а у Рыжика остались усы. Экзамен сдан! Поздравляю, вы успешно завершили обучение в Академии новогоднего волшебства!»
               </DialogDescription>
               <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
-                {nextLabel(exam.number)}
+                {nextLabel(exam)}
+              </Button>
+            </div>
+          ) : exam.id === "artifacts" ? (
+            <div className="flex flex-col items-center gap-4 py-2 text-center">
+              <ApprovedStamp />
+              <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
+                «Великолепно! Артефакты восстановлены, послание расшифровано, а моя репутация спасена! Превосходная работа, студенты. Экзамен сдан!»
+              </DialogDescription>
+              <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
+                {nextLabel(exam)}
               </Button>
             </div>
           ) : (
-            <ExamSuccess nextLabel={nextLabel(exam.number)} onNext={goNext} pending={leaving} />
+            <ExamSuccess nextLabel={nextLabel(exam)} onNext={goNext} pending={leaving} />
           )
         ) : (
           <AnswerForm
@@ -217,9 +238,13 @@ function AnswerForm({
       isMatch={(value) =>
         validation.type === "NUMERIC_CODE" ? matchesCode(value, validation.code) : matchesPhrase(value, validation.answers)
       }
-      placeholder={exam.id === "elements" ? "Секретное слово" : undefined}
-      submitLabel={exam.id === "elements" ? "Подтвердить" : undefined}
-      fieldLabel={exam.id === "elements" ? "Секретное слово" : undefined}
+      placeholder={exam.id === "elements" || exam.id === "artifacts" ? "Секретное слово" : undefined}
+      submitLabel={exam.id === "elements" ? "Подтвердить" : exam.id === "artifacts" ? "Проверить" : undefined}
+      fieldLabel={exam.id === "elements" || exam.id === "artifacts" ? "Секретное слово" : undefined}
+      enforce={exam.id === "artifacts"}
+      fieldClassName={
+        exam.id === "artifacts" ? "h-11 border-[#D7AD62] bg-white text-base outline-1 outline-[#D7AD62] outline-solid" : undefined
+      }
     />
   );
 }
@@ -375,6 +400,8 @@ function TextAnswerForm({
   placeholder,
   submitLabel = "Проверить ответ",
   fieldLabel,
+  enforce = false,
+  fieldClassName,
 }: {
   formRef: RefObject<HTMLFormElement | null>;
   message: string | null;
@@ -386,6 +413,8 @@ function TextAnswerForm({
   placeholder?: string;
   submitLabel?: string;
   fieldLabel?: string;
+  enforce?: boolean;
+  fieldClassName?: string;
 }) {
   const form = useForm<z.infer<typeof textSchema>>({
     resolver: zodResolver(textSchema),
@@ -399,7 +428,7 @@ function TextAnswerForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (lock.current) return;
-        if (WALKTHROUGH) {
+        if (WALKTHROUGH && !enforce) {
           onAccept();
           return;
         }
@@ -422,7 +451,7 @@ function TextAnswerForm({
           spellCheck={false}
           placeholder={placeholder}
           inputMode={numeric ? "numeric" : "text"}
-          className="h-11 text-base"
+          className={fieldClassName ?? "h-11 text-base"}
           aria-invalid={Boolean(form.formState.errors.answer) || undefined}
           {...form.register("answer")}
         />

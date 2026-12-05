@@ -91,9 +91,8 @@ function Glasses({ spec }: { spec: PortraitSpec }) {
       </g>
     );
   }
-  const tilt = spec.glasses === "crooked" ? 8 : 0;
   return (
-    <g transform={`rotate(${tilt} 180 168)`} fill="none" stroke="#e2c48a" strokeWidth="3">
+    <g fill="none" stroke="#e2c48a" strokeWidth="3">
       <circle cx="150" cy="168" r="16" />
       <circle cx="210" cy="168" r="16" />
       <path d="M166 168 H194" />
@@ -137,14 +136,6 @@ function Prop({ spec }: { spec: PortraitSpec }) {
         <g>
           <path d="M286 292 C300 250 318 220 306 196 C292 214 286 240 280 292Z" fill="#f7f1e6" />
           <path d="M286 292 L278 308" stroke="#e2c48a" strokeWidth="3" strokeLinecap="round" />
-        </g>
-      );
-    case "map":
-      return (
-        <g>
-          <path d="M250 230 H318 V292 H250 Z" fill="#f3e6c8" stroke="#c4a36a" strokeWidth="2" />
-          <path d="M258 250 C274 242 286 262 304 248 C310 258 300 274 284 270 C270 278 260 266 258 250Z" fill="none" stroke="#6e2433" strokeWidth="2" />
-          <circle cx="292" cy="258" r="3" fill="#8d2a3a" />
         </g>
       );
     case "masks":

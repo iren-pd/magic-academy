@@ -15,7 +15,8 @@ import { animateEntrance } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-function nextLabel(examNumber: number): string {
+function nextLabel(examNumber: number, examId: string): string {
+  if (examId === "artifacts") return "На следующую кафедру";
   if (examNumber < 7) return "Следующая кафедра";
   if (examNumber === 7) return "К поиску допуска";
   return "К директору Академии";
@@ -53,8 +54,11 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
   const wordsReady = exam.id !== "literature" || congratulationSlots.every((slot) => slot !== null);
   const faceLocked = exam.id === "physiognomy" && !physiognomyTimer.ready;
   const canSubmit = alchemyReady && wordsReady && !faceLocked;
-  const wideScene = exam.id === "intuition" || exam.id === "elements";
+  const wideScene = exam.id === "intuition" || exam.id === "elements" || exam.id === "artifacts";
+  const compact = exam.id === "elements" || exam.id === "artifacts";
   const speech = professor.speech.split("\n\n");
+  const greetingTitle = exam.id === "artifacts" ? speech[0] : null;
+  const speechBody = greetingTitle ? speech.slice(1) : speech;
 
   return (
     <div ref={rootRef} className="relative min-h-svh">
@@ -76,7 +80,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
               ? "exam-panel-alchemy"
               : exam.id === "literature"
                 ? "exam-panel-literature"
-                : exam.id === "elements"
+                :             exam.id === "elements" || exam.id === "artifacts"
                   ? "exam-panel-intuition gap-2 px-5 py-3 lg:w-[44vw] lg:max-w-[44vw] lg:gap-2 lg:px-5 lg:py-3"
                   : exam.id === "intuition"
                     ? "exam-panel-intuition gap-3 px-6 py-5 lg:w-[44vw] lg:max-w-[44vw] lg:gap-3 lg:p-6"
@@ -85,23 +89,30 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
         >
           <div data-enter="right" className="exam-copy shrink-0">
             <h1 className="font-display text-[clamp(2rem,2.5vw,2.5rem)] leading-[0.98] text-[#7D263C]">{exam.department}</h1>
-            <p className={cn("text-[clamp(0.94rem,1.05vw,1.06rem)] leading-snug text-[#31745A]", exam.id === "elements" ? "mt-1" : "mt-2")}>
+            <p className={cn("text-[clamp(0.94rem,1.05vw,1.06rem)] leading-snug text-[#31745A]", compact ? "mt-1" : "mt-2")}>
               {professor.name}, {professor.title}
             </p>
-            <blockquote className={cn("font-display text-[clamp(1.06rem,1.25vw,1.2rem)] text-[#3A241C]", exam.id === "elements" ? "mt-1.5 leading-snug" : "mt-2 leading-relaxed")}>
-              {speech.length > 1
-                ? speech.map((paragraph, index) => (
-                    <p key={paragraph} className={index === 0 ? undefined : exam.id === "elements" ? "mt-1.5" : "mt-2"}>
+            {greetingTitle ? (
+              <p className="mt-1.5 font-display text-[clamp(1.15rem,1.35vw,1.35rem)] leading-tight text-[#7D263C]">{greetingTitle}</p>
+            ) : null}
+            <blockquote className={cn("font-display text-[clamp(1.06rem,1.25vw,1.2rem)] text-[#3A241C]", compact ? "mt-1.5 leading-snug" : "mt-2 leading-relaxed")}>
+              {speechBody.length > 1
+                ? speechBody.map((paragraph, index) => (
+                    <p key={paragraph} className={index === 0 ? undefined : compact ? "mt-1.5" : "mt-2"}>
                       {index === 0 ? "«" : null}
                       {paragraph}
-                      {index === speech.length - 1 ? "»" : null}
+                      {index === speechBody.length - 1 ? "»" : null}
                     </p>
                   ))
-                : `«${professor.speech}»`}
+                : `«${speechBody[0] ?? professor.speech}»`}
             </blockquote>
           </div>
           <div data-enter="fade" className="min-h-0 shrink-0">
-            <ExamInstructions exam={exam} dense={exam.id === "elements"} />
+            <ExamInstructions
+              exam={exam}
+              dense={compact}
+              title={exam.id === "artifacts" ? "Практическое задание" : undefined}
+            />
           </div>
           {timed ? (
             <div data-enter="fade" className="shrink-0">
@@ -144,7 +155,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
               </p>
             )
           ) : null}
-          <div data-enter="up" className={cn("exam-submit flex shrink-0 flex-col border-t border-[#D7AD62]/55 sm:flex-row sm:items-center sm:justify-between", exam.id === "elements" ? "gap-2 pt-2" : "gap-3 pt-3")}>
+          <div data-enter="up" className={cn("exam-submit flex shrink-0 flex-col border-t border-[#D7AD62]/55 sm:flex-row sm:items-center sm:justify-between", compact ? "gap-2 pt-2" : "gap-3 pt-3")}>
             <p className="min-w-0 text-[15px] leading-snug text-[#493B35]">
               {passed
                 ? "Зачёт уже в ведомости."
@@ -169,7 +180,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                   onAdvance();
                 }}
               >
-                {nextLabel(exam.number)}
+                {nextLabel(exam.number, exam.id)}
               </Button>
             ) : (
               <Button
