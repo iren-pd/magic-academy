@@ -461,7 +461,7 @@ function TextAnswerForm({
           spellCheck={false}
           placeholder={placeholder}
           inputMode={numeric ? "numeric" : "text"}
-          className={fieldClassName ?? "h-11 text-base"}
+          className={fieldClassName ?? "h-11 border-[#D7AD62] bg-white text-base outline-1 outline-[#D7AD62] outline-solid"}
           aria-invalid={Boolean(form.formState.errors.answer) || undefined}
           {...form.register("answer")}
         />
