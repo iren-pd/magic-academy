@@ -45,6 +45,7 @@ function readStored(): NewYearStoredState {
 }
 
 let state = readStored();
+let resetEpoch = 0;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -65,6 +66,10 @@ function write(next: NewYearStoredState): void {
 
 export function getNewYearState(): NewYearStoredState {
   return state;
+}
+
+export function getNewYearResetEpoch(): number {
+  return resetEpoch;
 }
 
 export function subscribeNewYearState(listener: () => void): () => void {
@@ -106,6 +111,7 @@ export function resetNewYearPrologue(): void {
     }
   }
   state = emptyState;
+  resetEpoch += 1;
   emit();
 }
 

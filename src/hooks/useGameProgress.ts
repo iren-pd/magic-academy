@@ -1,6 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { exams } from "@/data/exams";
 import { wordBank } from "@/data/wordBank";
+import { resetNewYearPrologue } from "@/features/new-year/utils/newYearStorage";
+import { resetAlchemyAssignments } from "@/lib/alchemyAssignments";
+import { resetCongratulationWords } from "@/lib/congratulationAssignments";
 import {
   createInitialState,
   getGameState,
@@ -123,6 +126,13 @@ function resetCurrentExam() {
 
 function resetAllProgress() {
   replaceGameState(createInitialState());
+}
+
+export function resetAcademySession(): void {
+  replaceGameState(createInitialState());
+  resetAlchemyAssignments();
+  resetCongratulationWords();
+  resetNewYearPrologue();
 }
 
 function setTimerBypass(timerBypass: boolean) {

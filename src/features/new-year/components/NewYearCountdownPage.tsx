@@ -14,8 +14,8 @@ import {
   getNewYearState,
   markInvitationShown,
   markNewYearReached,
-  resetNewYearPrologue,
 } from "@/features/new-year/utils/newYearStorage";
+import { resetAcademySession } from "@/hooks/useGameProgress";
 import { prefersReducedMotion } from "@/lib/motion";
 
 function initialPhase(now = Date.now()): NewYearPhase {
@@ -181,21 +181,7 @@ export function NewYearCountdownPage({ onBegin }: { onBegin: () => void }) {
   function resetPrologue() {
     timelineRef.current?.kill();
     openingRef.current?.kill();
-    resetNewYearPrologue();
-    completionRef.current = false;
-    setTargetOverride(null);
-    setReady(false);
-    setEnvelopeReady(false);
-    setLetterKey((value) => value + 1);
-    setRunId(0);
-    setPhase("countdown");
-    const nodes = scene.current;
-    gsap.set(nodes.countdown, { autoAlpha: 1, y: 0, clearProps: "color,textShadow" });
-    gsap.set(nodes.waitingBackground, { autoAlpha: 1 });
-    gsap.set(nodes.castleBackground, { autoAlpha: 0 });
-    gsap.set(nodes.envelope, { autoAlpha: 0 });
-    gsap.set(nodes.letter, { autoAlpha: 0, clearProps: "transform" });
-    gsap.set(nodes.letterText, { autoAlpha: 1, clearProps: "opacity,visibility" });
+    resetAcademySession();
   }
 
   function beginTraining() {

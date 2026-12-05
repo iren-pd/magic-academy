@@ -1,11 +1,12 @@
+import { useSyncExternalStore } from "react";
 import { ExamPage } from "@/components/exams/ExamPage";
 import { AcademyLayout } from "@/components/layout/AcademyLayout";
 import { SceneTransition } from "@/components/layout/SceneTransition";
 import { OrganizerPanel } from "@/components/organizer/OrganizerPanel";
 import { Button } from "@/components/ui/button";
 import { NewYearCountdownPage } from "@/features/new-year/components/NewYearCountdownPage";
-import { acceptNewYearInvitation, resetNewYearPrologue, useNewYearState } from "@/features/new-year/utils/newYearStorage";
-import { useGameProgress } from "@/hooks/useGameProgress";
+import { acceptNewYearInvitation, getNewYearResetEpoch, subscribeNewYearState, useNewYearState } from "@/features/new-year/utils/newYearStorage";
+import { resetAcademySession, useGameProgress } from "@/hooks/useGameProgress";
 import { getGameState } from "@/lib/storage";
 import { GraduationPage } from "@/pages/GraduationPage";
 import { SpecialActivityPage } from "@/pages/SpecialActivityPage";
@@ -14,11 +15,13 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 
 function AcademyApp() {
   const prologue = useNewYearState();
+  const resetEpoch = useSyncExternalStore(subscribeNewYearState, getNewYearResetEpoch, getNewYearResetEpoch);
   const { state, jumpToScreen } = useGameProgress();
 
   if (!prologue.invitationAccepted) {
     return (
       <NewYearCountdownPage
+        key={resetEpoch}
         onBegin={() => {
           if (getGameState().screen !== "welcome") jumpToScreen("welcome");
           acceptNewYearInvitation();
@@ -44,7 +47,7 @@ function AcademyApp() {
           type="button"
           variant="outline"
           className="fixed bottom-3 left-3 z-[80] h-10 border-[#D7AD62]/80 bg-[rgba(255,248,236,0.94)] text-[#6D2637] shadow-md hover:bg-[#fff8ec] hover:text-[#6D2637]"
-          onClick={() => resetNewYearPrologue()}
+          onClick={() => resetAcademySession()}
         >
           Сбросить пролог
         </Button>
