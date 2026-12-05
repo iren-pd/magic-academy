@@ -36,7 +36,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
   const [leaving, setLeaving] = useState(false);
   const alchemySlots = useAlchemySlots();
   const congratulationSlots = useCongratulationSlots();
-  const physiognomyTimer = useExamTimer("physiognomy", 3 * 60 * 1000, exam?.id === "physiognomy", true);
+  const physiognomyTimer = useExamTimer("physiognomy", 3 * 60 * 1000, exam?.id === "physiognomy");
 
   useEffect(() => {
     const element = rootRef.current;
@@ -109,7 +109,6 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                 examId={exam.id}
                 durationMs={timed.durationMs}
                 enabled={!passed}
-                ignoreWalkthrough={exam.id === "physiognomy"}
               />
             </div>
           ) : null}
