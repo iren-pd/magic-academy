@@ -251,7 +251,7 @@ function AnswerForm({
       placeholder={exam.id === "elements" || exam.id === "artifacts" ? "Секретное слово" : undefined}
       submitLabel={exam.id === "elements" ? "Подтвердить" : exam.id === "artifacts" ? "Проверить" : undefined}
       fieldLabel={exam.id === "elements" || exam.id === "artifacts" ? "Секретное слово" : undefined}
-      enforce={exam.id === "artifacts" || exam.id === "intuition"}
+      enforce={exam.id === "artifacts" || exam.id === "intuition" || exam.id === "elements"}
       fieldClassName={
         exam.id === "artifacts" ? "h-11 border-[#D7AD62] bg-white text-base outline-1 outline-[#D7AD62] outline-solid" : undefined
       }
