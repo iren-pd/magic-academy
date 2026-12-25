@@ -9,7 +9,6 @@ import { ExamFloatingHeader } from "@/components/exams/ExamFloatingHeader";
 import { getCharacter } from "@/data/characters";
 import { exams, getExam } from "@/data/exams";
 import { useGameProgress } from "@/hooks/useGameProgress";
-import { useExamTimer } from "@/hooks/useExamTimer";
 import { formatExamCounter } from "@/lib/format";
 import { animateEntrance } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
@@ -37,7 +36,6 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
   const [leaving, setLeaving] = useState(false);
   const alchemySlots = useAlchemySlots();
   const congratulationSlots = useCongratulationSlots();
-  const physiognomyTimer = useExamTimer("physiognomy", 3 * 60 * 1000, exam?.id === "physiognomy");
 
   useEffect(() => {
     const element = rootRef.current;
@@ -52,8 +50,9 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
   const timed = exam.validation.type === "TIMED_COMPLETION" ? exam.validation : null;
   const alchemyReady = exam.id !== "alchemy" || alchemySlots.every((id) => id !== null);
   const wordsReady = exam.id !== "literature" || congratulationSlots.every((slot) => slot !== null);
-  const faceLocked = exam.id === "physiognomy" && !physiognomyTimer.ready;
-  const canSubmit = alchemyReady && wordsReady && !faceLocked;
+  const isPortrait = exam.id === "physiognomy";
+  const started = state.examStartedAt[exam.id] != null;
+  const canSubmit = alchemyReady && wordsReady;
   const wideScene = exam.id === "intuition" || exam.id === "elements" || exam.id === "artifacts";
   const compact = exam.id === "elements" || exam.id === "artifacts";
   const speech = professor.speech.split("\n\n");
@@ -114,7 +113,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
               title={exam.id === "artifacts" || exam.id === "intuition" ? "Практическое задание" : undefined}
             />
           </div>
-          {timed ? (
+          {timed && !isPortrait ? (
             <div data-enter="fade" className="shrink-0">
               <ExamTimer
                 examId={exam.id}
@@ -163,8 +162,8 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                   ? "Сначала призовите ингредиент каждому студенту."
                   : exam.id === "literature" && !wordsReady
                     ? "Сначала получите слова каждому студенту."
-                    : faceLocked
-                      ? "Сдать экзамен можно, когда пройдут три минуты."
+                    : isPortrait
+                      ? started ? "Откройте таймер, чтобы проверить время или подтвердить сдачу." : "Запустите таймер, когда все трое будут готовы."
                       : "Когда задание выполнено, сдайте экзамен."}
             </p>
             {passed ? (
@@ -191,7 +190,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                 disabled={!canSubmit}
                 onClick={() => setOpen(true)}
               >
-                Сдать экзамен
+                {isPortrait ? (started ? "Открыть таймер" : "Начать сдачу") : "Сдать экзамен"}
               </Button>
             )}
           </div>

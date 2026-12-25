@@ -1,3 +1,4 @@
+import { usePortraitTimer } from "./usePortraitTimer";
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type RefObject } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -74,6 +75,8 @@ export function ExamSubmissionDialog({
 }) {
   const { state, completeExam, advanceAfterExam } = useGameProgress();
   const passed = state.completedExamIds.includes(exam.id);
+  const portrait = exam.id === "physiognomy" && exam.validation.type === "TIMED_COMPLETION";
+  const portraitTimer = usePortraitTimer(portrait && !passed, exam.validation.type === "TIMED_COMPLETION" ? exam.validation.durationMs : 0);
   const [leaving, setLeaving] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -129,7 +132,7 @@ export function ExamSubmissionDialog({
                   ? "Введите секретное слово, найденное во время экзамена"
                   : exam.id === "artifacts"
                     ? "Введите секретное слово, обнаруженное в восстановленных артефактах."
-                    : hint(exam)}
+                    : portrait ? "Соберите лица на ощупь. По звонку руки вверх!" : hint(exam)}
             </DialogDescription>
           )}
         </DialogHeader>
@@ -167,6 +170,19 @@ export function ExamSubmissionDialog({
           ) : (
             <ExamSuccess nextLabel={nextLabel(exam)} onNext={goNext} pending={leaving} />
           )
+        ) : portrait ? (
+          <div className="space-y-5 text-center">
+            {portraitTimer.display}
+            {portraitTimer.ready ? (
+              <Button variant="gold" size="academy" className="w-full" onClick={() => completeExam(exam.id)}>
+                Подтвердить выполнение
+              </Button>
+            ) : !portraitTimer.started ? (
+              <Button variant="gold" size="academy" className="w-full" onClick={portraitTimer.start}>
+                Начать таймер
+              </Button>
+            ) : null}
+          </div>
         ) : (
           <AnswerForm
             exam={exam}
