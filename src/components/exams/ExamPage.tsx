@@ -50,7 +50,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
   const timed = exam.validation.type === "TIMED_COMPLETION" ? exam.validation : null;
   const alchemyReady = exam.id !== "alchemy" || alchemySlots.every((id) => id !== null);
   const wordsReady = exam.id !== "literature" || congratulationSlots.every((slot) => slot !== null);
-  const isPortrait = exam.id === "physiognomy";
+  const manualStart = timed?.manualStart;
   const started = state.examStartedAt[exam.id] != null;
   const canSubmit = alchemyReady && wordsReady;
   const wideScene = exam.id === "intuition" || exam.id === "elements" || exam.id === "artifacts";
@@ -113,7 +113,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
               title={exam.id === "artifacts" || exam.id === "intuition" ? "Практическое задание" : undefined}
             />
           </div>
-          {timed && !isPortrait ? (
+          {timed && !manualStart ? (
             <div data-enter="fade" className="shrink-0">
               <ExamTimer
                 examId={exam.id}
@@ -162,7 +162,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                   ? "Сначала призовите ингредиент каждому студенту."
                   : exam.id === "literature" && !wordsReady
                     ? "Сначала получите слова каждому студенту."
-                    : isPortrait
+                    : manualStart
                       ? started ? "Откройте таймер, чтобы проверить время или подтвердить сдачу." : "Запустите таймер, когда все трое будут готовы."
                       : "Когда задание выполнено, сдайте экзамен."}
             </p>
@@ -190,7 +190,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                 disabled={!canSubmit}
                 onClick={() => setOpen(true)}
               >
-                {isPortrait ? (started ? "Открыть таймер" : "Начать сдачу") : "Сдать экзамен"}
+                {manualStart ? (started ? "Открыть таймер" : "Начать сдачу") : "Сдать экзамен"}
               </Button>
             )}
           </div>

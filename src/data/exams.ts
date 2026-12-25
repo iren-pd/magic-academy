@@ -54,9 +54,9 @@ export const exams: readonly ExamDefinition[] = [
     instructions: [
       "Каждый студент выбирает себе один предмет для упаковки.",
       "Упакуйте свои предметы как угодно! Бумага, скотч и банты уже подготовлены.",
-      "Когда все трое закончат, подтвердите выполнение экзамена.",
+      "На упаковку даётся 5 минут. Если все трое справятся раньше, нажмите «Закончить раньше».",
     ],
-    validation: { type: "TIMED_COMPLETION", durationMs: 3 * 60 * 1000 },
+    validation: { type: "TIMED_COMPLETION", durationMs: 5 * 60 * 1000, manualStart: true, allowEarlyFinish: true },
   },
   {
     id: "alchemy",
@@ -113,7 +113,7 @@ export const exams: readonly ExamDefinition[] = [
       "Не глядя на собственную работу, на ощупь соберите лицо своего персонажа.",
       "У вас 90 секунд. По звонку уберите руки и одновременно покажите портреты. Даже если нос оказался на лбу!",
     ],
-    validation: { type: "TIMED_COMPLETION", durationMs: 90_000 },
+    validation: { type: "TIMED_COMPLETION", durationMs: 90_000, manualStart: true },
   },
   {
     id: "intuition",

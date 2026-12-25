@@ -20,11 +20,11 @@ function ringBell(audio: AudioContext) {
 }
 
 // Keep the clock and alarm mounted when the dialog is dismissed.
-export function usePortraitTimer(enabled: boolean, durationMs: number) {
+export function useManualExamTimer(examId: string, enabled: boolean, durationMs: number) {
   const { state, ensureExamStarted } = useGameProgress();
-  const startedAt = state.examStartedAt.physiognomy;
+  const startedAt = state.examStartedAt[examId];
   const started = startedAt != null;
-  const timer = useExamTimer("physiognomy", durationMs, enabled && started, true);
+  const timer = useExamTimer(examId, durationMs, enabled, true);
   const audio = useRef<AudioContext | null>(null);
   const ready = timer.ready || state.timerBypass;
 
@@ -33,7 +33,7 @@ export function usePortraitTimer(enabled: boolean, durationMs: number) {
       audio.current ??= new AudioContext();
       void audio.current.resume().catch(() => {});
     }
-    ensureExamStarted("physiognomy");
+    ensureExamStarted(examId);
   }
 
   useEffect(() => {
@@ -51,6 +51,18 @@ export function usePortraitTimer(enabled: boolean, durationMs: number) {
     audio.current = null;
   }, []);
 
+  const messages = examId === "wrapping"
+    ? {
+        before: "Все выбрали подарки?",
+        running: "Если все трое уже справились, можно закончить раньше.",
+        done: "Время вышло! Покажите, что у вас получилось!",
+      }
+    : {
+        before: "Все трое за ширмами?",
+        running: "Время идёт! Не подглядывайте.",
+        done: "Время вышло! Покажите портреты одновременно. Носы не поправлять!",
+      };
+
   const display = (
     <>
       <p role="timer" className="font-display text-8xl tabular-nums text-burgundy">
@@ -58,8 +70,7 @@ export function usePortraitTimer(enabled: boolean, durationMs: number) {
       </p>
       <Progress value={ready ? 100 : timer.progress * 100} className="h-2 bg-burgundy/10" />
       <p role="status" className="text-lg text-ink">
-        {ready ? "Время вышло! Покажите портреты одновременно. Носы не поправлять!"
-          : started ? "Время идёт! Не подглядывайте." : "Все трое за ширмами?"}
+        {ready ? messages.done : started ? messages.running : messages.before}
       </p>
     </>
   );

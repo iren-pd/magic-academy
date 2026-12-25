@@ -44,7 +44,7 @@ function sanitizeWordSets(value: unknown): WordSets | null {
 export function sanitizeState(value: unknown): GameState {
   const initial = createInitialState();
   if (!value || typeof value !== "object") return initial;
-  const data = value as Partial<GameState>;
+  const data = value as Partial<GameState> & { wrappingManualStart?: boolean };
   if (data.schemaVersion !== SCHEMA_VERSION) return initial;
 
   const completedExamIds = Array.isArray(data.completedExamIds)
@@ -56,6 +56,8 @@ export function sanitizeState(value: unknown): GameState {
   const examStartedAt: Record<string, number> = {};
   if (data.examStartedAt && typeof data.examStartedAt === "object") {
     for (const [id, stamp] of Object.entries(data.examStartedAt)) {
+      // Older versions started wrapping on entry, before the players were ready.
+      if (id === "wrapping" && data.wrappingManualStart !== true) continue;
       const examId = rememberedExamId(id);
       if (knownExamIds.has(examId) && typeof stamp === "number" && Number.isFinite(stamp) && stamp > 0) {
         examStartedAt[examId] = stamp;
@@ -112,7 +114,7 @@ const listeners = new Set<() => void>();
 function persist(next: GameState) {
   if (typeof localStorage === "undefined") return;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...next, wrappingManualStart: true }));
   } catch {
     // The session keeps the in-memory state if the browser refuses the write.
   }

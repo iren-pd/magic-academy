@@ -9,16 +9,16 @@ interface ExamTimerState {
   progress: number;
 }
 
-export function useExamTimer(examId: string, durationMs: number, enabled: boolean, ignoreWalkthrough = false): ExamTimerState {
+export function useExamTimer(examId: string, durationMs: number, enabled: boolean, manualStart = false): ExamTimerState {
   const { state, ensureExamStarted } = useGameProgress();
   const startedAt = state.examStartedAt[examId];
-  const bypass = state.timerBypass || (WALKTHROUGH && !ignoreWalkthrough);
+  const bypass = state.timerBypass || (WALKTHROUGH && !manualStart);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (!enabled || startedAt != null) return;
+    if (manualStart || !enabled || startedAt != null) return;
     ensureExamStarted(examId);
-  }, [enabled, examId, startedAt, ensureExamStarted]);
+  }, [manualStart, enabled, examId, startedAt, ensureExamStarted]);
 
   useEffect(() => {
     if (!enabled || bypass || startedAt == null) return;

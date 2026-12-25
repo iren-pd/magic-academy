@@ -68,7 +68,7 @@ export type ExamValidation =
       labels: readonly [string, string, string];
       orderMatters: boolean;
     }
-  | { type: "TIMED_COMPLETION"; durationMs: number };
+  | { type: "TIMED_COMPLETION"; durationMs: number; manualStart?: boolean; allowEarlyFinish?: boolean };
 
 export interface ExamDefinition {
   id: string;
