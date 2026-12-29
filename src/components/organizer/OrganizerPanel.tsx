@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { alchemyStudentLabels, findAlchemyIngredient } from "@/data/alchemyIngredients";
+import { alchemyStudentLabels, findAlchemyRecipe } from "@/data/alchemyRecipes";
 import { colorDigitFields } from "@/data/colorDigitFields";
 import { congratulationStudentLabels } from "@/data/congratulationWords";
-import { resetAlchemyAssignments } from "@/lib/alchemyAssignments";
 import { resetCongratulationWords } from "@/lib/congratulationAssignments";
-import { useAlchemySlots } from "@/components/exams/AlchemyIngredientGenerator";
+import { useAlchemySlots } from "@/hooks/useAlchemySlots";
 import { useCongratulationSlots } from "@/components/exams/AbsurdWordsGenerator";
 import { exams } from "@/data/exams";
 import { specialActivity } from "@/data/specialActivity";
@@ -168,20 +167,17 @@ export function OrganizerPanel() {
           </div>
           {copyNote ? <p className="text-sm text-burgundy">{copyNote}</p> : null}
           <section className="space-y-2">
-            <h3 className="font-display text-2xl text-ink">Ингредиенты алхимии</h3>
+            <h3 className="font-display text-2xl text-ink">Рецепты алхимии</h3>
             <ul className="space-y-1 text-sm text-ink">
               {alchemyStudentLabels.map((label, index) => {
-                const ingredient = findAlchemyIngredient(alchemySlots[index] ?? null);
+                const recipe = findAlchemyRecipe(alchemySlots[index] ?? null);
                 return (
                   <li key={label}>
-                    {label}: {ingredient ? `${ingredient.title} — ${ingredient.answer}` : "не призван"}
+                    {label}: {recipe?.ingredients.join(" ") ?? "не призван"}
                   </li>
                 );
               })}
             </ul>
-            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => resetAlchemyAssignments()}>
-              Сбросить ингредиенты
-            </Button>
           </section>
           <section className="space-y-2">
             <h3 className="font-display text-2xl text-ink">Слова поздравлений</h3>

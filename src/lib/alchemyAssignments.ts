@@ -1,10 +1,10 @@
-import { alchemyIngredients } from "@/data/alchemyIngredients";
+import { alchemyRecipes } from "@/data/alchemyRecipes";
 
-export const ALCHEMY_STORAGE_KEY = "magic-academy-alchemy-ingredients-v1";
+export const ALCHEMY_STORAGE_KEY = "magic-academy-alchemy-recipes-v2";
 
 export type AlchemySlots = [string | null, string | null, string | null];
 
-const knownIds = new Set(alchemyIngredients.map((item) => item.id));
+const knownIds = new Set(alchemyRecipes.map((item) => item.id));
 const listeners = new Set<(slots: AlchemySlots) => void>();
 
 function emptySlots(): AlchemySlots {
@@ -54,18 +54,18 @@ export function subscribeAlchemy(listener: (slots: AlchemySlots) => void): () =>
   return () => listeners.delete(listener);
 }
 
-export function chooseAlchemyIngredient(slots: AlchemySlots, index: number, random = Math.random): string | null {
+export function chooseAlchemyRecipe(slots: AlchemySlots, index: number, random = Math.random): string | null {
   if (slots[index]) return slots[index];
   const taken = new Set(slots.filter((id): id is string => id !== null));
-  const available = alchemyIngredients.filter((item) => !taken.has(item.id));
+  const available = alchemyRecipes.filter((item) => !taken.has(item.id));
   if (available.length === 0) return null;
   const pick = available[Math.floor(random() * available.length)];
   return pick?.id ?? null;
 }
 
-export function assignAlchemyIngredient(index: number): string | null {
+export function assignAlchemyRecipe(index: number): string | null {
   const slots = readRaw();
-  const id = chooseAlchemyIngredient(slots, index);
+  const id = chooseAlchemyRecipe(slots, index);
   if (!id || slots[index] === id) return slots[index];
   const next = [...slots] as AlchemySlots;
   next[index] = id;

@@ -46,27 +46,6 @@ export function matchesColorDigits(values: ColorDigits, expected: ColorDigits): 
   );
 }
 
-export function matchesThree(
-  values: readonly [string, string, string],
-  expected: readonly [string, string, string],
-  orderMatters: boolean,
-): boolean {
-  const received = values.map(normalizePhrase);
-  const answers = expected.map(normalizePhrase);
-  if (received.some((value) => value.length === 0)) return false;
-  if (orderMatters) {
-    return received.every((value, index) => value === answers[index]);
-  }
-
-  const remaining = [...answers];
-  for (const value of received) {
-    const index = remaining.indexOf(value);
-    if (index === -1) return false;
-    remaining.splice(index, 1);
-  }
-  return remaining.length === 0;
-}
-
 export function describeValidation(validation: ExamValidation): string {
   switch (validation.type) {
     case "NUMERIC_CODE":
@@ -75,8 +54,8 @@ export function describeValidation(validation: ExamValidation): string {
       return `красный ${validation.digits.red} · синий ${validation.digits.blue} · жёлтый ${validation.digits.yellow} · зелёный ${validation.digits.green}`;
     case "SECRET_WORD":
       return validation.answers.join(" · ");
-    case "THREE_TEXT_ANSWERS":
-      return `${validation.answers.join(" · ")} (${validation.orderMatters ? "порядок важен" : "порядок не важен"})`;
+    case "POTION_NAMES":
+      return "Три любых непустых названия зелий";
     case "TIMED_COMPLETION":
       return `подтверждение после ${Math.round(validation.durationMs / 60000)} мин.`;
   }

@@ -18,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useGameProgress } from "@/hooks/useGameProgress";
-import { isSingleDigit, matchesCode, matchesColorDigits, matchesPhrase, matchesThree } from "@/lib/answerValidation";
+import { isSingleDigit, matchesCode, matchesColorDigits, matchesPhrase } from "@/lib/answerValidation";
 import { colorDigitFields } from "@/data/colorDigitFields";
 import type { ColorDigits } from "@/types/game";
 import { WALKTHROUGH } from "@/lib/walkthrough";
@@ -30,10 +30,10 @@ const textSchema = z.object({
   answer: z.string().trim().min(1, "Пустой ответ кафедра не протоколирует.").max(80, "Ответ слишком длинный."),
 });
 
-const threeSchema = z.object({
-  first: z.string().trim().min(1, "Назовите первое зелье.").max(80, "Слишком длинное название."),
-  second: z.string().trim().min(1, "Назовите второе зелье.").max(80, "Слишком длинное название."),
-  third: z.string().trim().min(1, "Назовите третье зелье.").max(80, "Слишком длинное название."),
+const potionNamesSchema = z.object({
+  first: z.string().trim().min(1, "Назовите первое зелье."),
+  second: z.string().trim().min(1, "Назовите второе зелье."),
+  third: z.string().trim().min(1, "Назовите третье зелье."),
 });
 
 const timedSchema = z.object({
@@ -55,10 +55,8 @@ function hint(exam: ExamDefinition): string {
       return "Введите четыре цифры в соответствии с цветами найденных бумажек.";
     case "SECRET_WORD":
       return "Введите секретное слово. Регистр и буква ё не имеют значения.";
-    case "THREE_TEXT_ANSWERS":
-      return exam.validation.orderMatters
-        ? "Впишите три названия в порядке полей."
-        : "Впишите три названия в любом порядке.";
+    case "POTION_NAMES":
+      return "Введите названия всех трёх зелий.";
     case "TIMED_COMPLETION":
       return "Кнопка откроется, когда кафедра отпустит три минуты.";
   }
@@ -109,7 +107,9 @@ export function ExamSubmissionDialog({
         className={
           exam.validation.type === "COLOR_DIGITS"
             ? "bg-popover text-ink sm:max-w-2xl"
-            : "bg-popover text-ink sm:max-w-lg"
+            : exam.id === "alchemy"
+              ? "alchemy-dialog bg-popover text-ink sm:max-w-lg"
+              : "bg-popover text-ink sm:max-w-lg"
         }
       >
         <DialogHeader>
@@ -230,16 +230,12 @@ function AnswerForm({
       />
     );
   }
-  if (validation.type === "THREE_TEXT_ANSWERS") {
+  if (validation.type === "POTION_NAMES") {
     return (
-      <ThreeAnswersForm
+      <PotionNamesForm
         formRef={formRef}
-        message={message}
         labels={validation.labels}
-        answers={validation.answers}
-        orderMatters={validation.orderMatters}
         lock={lock}
-        onReject={onReject}
         onAccept={onAccept}
       />
     );
@@ -497,27 +493,19 @@ function TextAnswerForm({
   );
 }
 
-function ThreeAnswersForm({
+function PotionNamesForm({
   formRef,
-  message,
   labels,
-  answers,
-  orderMatters,
   lock,
-  onReject,
   onAccept,
 }: {
   formRef: RefObject<HTMLFormElement | null>;
-  message: string | null;
   labels: readonly [string, string, string];
-  answers: readonly [string, string, string];
-  orderMatters: boolean;
   lock: RefObject<boolean>;
-  onReject: () => void;
   onAccept: () => void;
 }) {
-  const form = useForm<z.infer<typeof threeSchema>>({
-    resolver: zodResolver(threeSchema),
+  const form = useForm<z.infer<typeof potionNamesSchema>>({
+    resolver: zodResolver(potionNamesSchema),
     defaultValues: { first: "", second: "", third: "" },
   });
   const fields = [
@@ -533,18 +521,7 @@ function ThreeAnswersForm({
       onSubmit={(event) => {
         event.preventDefault();
         if (lock.current) return;
-        void form.handleSubmit((values) => {
-          if (WALKTHROUGH) {
-            onAccept();
-            return;
-          }
-          const ok = matchesThree([values.first, values.second, values.third], answers, orderMatters);
-          if (!ok) {
-            onReject();
-            return;
-          }
-          onAccept();
-        })(event);
+        void form.handleSubmit(() => onAccept())(event);
       }}
     >
       {fields.map(([name, label]) => (
@@ -562,13 +539,8 @@ function ThreeAnswersForm({
           <FieldError message={form.formState.errors[name]?.message} />
         </div>
       ))}
-      {message ? (
-        <p role="alert" className="text-sm leading-relaxed text-burgundy">
-          {message}
-        </p>
-      ) : null}
       <Button type="submit" variant="gold" size="academy" className="w-full">
-        Проверить зелья
+        Представить зелья
       </Button>
     </form>
   );

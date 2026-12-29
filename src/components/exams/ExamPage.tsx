@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ProfessorScene } from "@/components/characters/ProfessorScene";
 import { AbsurdWordsGenerator, useCongratulationSlots } from "@/components/exams/AbsurdWordsGenerator";
-import { AlchemyIngredientGenerator, useAlchemySlots } from "@/components/exams/AlchemyIngredientGenerator";
+import { useAlchemySlots } from "@/hooks/useAlchemySlots";
+import { AlchemyRecipeGenerator } from "@/components/exams/AlchemyRecipeGenerator";
 import { ExamInstructions } from "@/components/exams/ExamInstructions";
 import { ExamSubmissionDialog } from "@/components/exams/ExamSubmissionDialog";
 import { ExamTimer } from "@/components/exams/ExamTimer";
@@ -54,7 +55,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
   const started = state.examStartedAt[exam.id] != null;
   const canSubmit = alchemyReady && wordsReady;
   const wideScene = exam.id === "intuition" || exam.id === "elements" || exam.id === "artifacts";
-  const compact = exam.id === "elements" || exam.id === "artifacts";
+  const compact = exam.id === "alchemy" || exam.id === "elements" || exam.id === "artifacts";
   const speech = professor.speech.split("\n\n");
   const greetingTitle = exam.id === "artifacts" ? speech[0] : null;
   const speechBody = greetingTitle ? speech.slice(1) : speech;
@@ -66,6 +67,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
         id="main"
         className={cn(
           "exam-scene relative grid min-h-svh w-full content-start grid-cols-1 items-start gap-4 overflow-clip py-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:items-center lg:gap-[clamp(24px,3vw,56px)] lg:py-8 lg:[align-content:safe_center]",
+          exam.id === "alchemy" && "exam-scene-alchemy",
           wideScene &&
             "exam-scene-intuition h-svh max-h-svh overflow-hidden py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,44vw)] lg:py-0 lg:pr-[clamp(24px,3vw,56px)]",
         )}
@@ -124,7 +126,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
           ) : null}
           {exam.id === "alchemy" ? (
             <div data-enter="fade" className="shrink-0">
-              <AlchemyIngredientGenerator />
+              <AlchemyRecipeGenerator slots={alchemySlots} />
             </div>
           ) : null}
           {exam.id === "literature" ? (
@@ -159,7 +161,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
               {passed
                 ? "Зачёт уже в ведомости."
                 : exam.id === "alchemy" && !alchemyReady
-                  ? "Сначала призовите ингредиент каждому студенту."
+                  ? "Сначала призовите все три рецепта."
                   : exam.id === "literature" && !wordsReady
                     ? "Сначала получите слова каждому студенту."
                     : manualStart
@@ -190,7 +192,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                 disabled={!canSubmit}
                 onClick={() => setOpen(true)}
               >
-                {manualStart ? (started ? "Открыть таймер" : "Начать сдачу") : "Сдать экзамен"}
+                {exam.id === "alchemy" ? "Представить зелья" : manualStart ? (started ? "Открыть таймер" : "Начать сдачу") : "Сдать экзамен"}
               </Button>
             )}
           </div>

@@ -63,10 +63,8 @@ export type ExamValidation =
   | { type: "COLOR_DIGITS"; digits: ColorDigits }
   | { type: "SECRET_WORD"; answers: readonly string[] }
   | {
-      type: "THREE_TEXT_ANSWERS";
-      answers: readonly [string, string, string];
+      type: "POTION_NAMES";
       labels: readonly [string, string, string];
-      orderMatters: boolean;
     }
   | { type: "TIMED_COMPLETION"; durationMs: number; manualStart?: boolean; allowEarlyFinish?: boolean };
 
