@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { SceneBackdrop } from "@/components/layout/SceneBackdrop";
 import { exams, resolveExamBackground } from "@/data/exams";
-import { lostPermitBackground } from "@/data/specialActivity";
+import { fireIntro, lostPermitBackground } from "@/data/specialActivity";
 import { useGameProgress } from "@/hooks/useGameProgress";
 import { publicAsset } from "@/lib/publicAsset";
 
@@ -12,12 +12,14 @@ export function AcademyLayout({ children }: { children: ReactNode }) {
       ? "welcome"
       : state.screen === "graduation"
         ? "graduation"
-        : state.screen === "exam" || state.screen === "special"
-          ? "exam"
-          : "classroom";
+        : "exam";
   const exam = state.screen === "exam" ? exams[state.currentExamIndex] : undefined;
   const examBackgroundUrl =
-    state.screen === "special" ? publicAsset(lostPermitBackground) : exam ? resolveExamBackground(exam) : undefined;
+    state.screen === "fire-intro"
+      ? publicAsset(fireIntro.backgroundImage)
+      : state.screen === "special"
+        ? publicAsset(lostPermitBackground)
+        : exam ? resolveExamBackground(exam) : undefined;
 
   return (
     <SceneBackdrop scene={scene} examBackgroundUrl={examBackgroundUrl}>

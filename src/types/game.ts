@@ -1,6 +1,6 @@
 export const SCHEMA_VERSION = 1;
 
-export type ScreenId = "welcome" | "exam" | "special" | "graduation";
+export type ScreenId = "welcome" | "exam" | "fire-intro" | "special" | "graduation";
 
 export type CharacterId =
   | "director"

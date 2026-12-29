@@ -25,7 +25,7 @@ export function createInitialState(now = Date.now()): GameState {
 }
 
 function isScreen(value: unknown): value is ScreenId {
-  return value === "welcome" || value === "exam" || value === "special" || value === "graduation";
+  return value === "welcome" || value === "exam" || value === "fire-intro" || value === "special" || value === "graduation";
 }
 
 function sanitizeWordSets(value: unknown): WordSets | null {
@@ -70,9 +70,12 @@ export function sanitizeState(value: unknown): GameState {
       ? Math.floor(data.currentExamIndex)
       : 0;
 
+  const screen = isScreen(data.screen) ? data.screen : "welcome";
+  const needsPermit = screen === "exam" && exams[currentExamIndex]?.id === "elements" && data.specialCompleted !== true;
+
   return {
     schemaVersion: SCHEMA_VERSION,
-    screen: isScreen(data.screen) ? data.screen : "welcome",
+    screen: needsPermit ? "fire-intro" : screen,
     currentExamIndex,
     completedExamIds,
     examStartedAt,

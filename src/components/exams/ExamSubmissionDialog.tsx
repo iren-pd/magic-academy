@@ -43,7 +43,7 @@ const timedSchema = z.object({
 function nextLabel(exam: ExamDefinition): string {
   if (exam.id === "artifacts") return "На следующую кафедру";
   if (exam.number < 7) return "Следующая кафедра";
-  if (exam.number === 7) return "К поиску допуска";
+  if (exam.number === 7) return "На следующую кафедру";
   return "К директору Академии";
 }
 
@@ -109,7 +109,9 @@ export function ExamSubmissionDialog({
             ? "bg-popover text-ink sm:max-w-2xl"
             : exam.id === "alchemy"
               ? "alchemy-dialog bg-popover text-ink sm:max-w-lg"
-              : "bg-popover text-ink sm:max-w-lg"
+              : exam.id === "elements"
+                ? "permit-dialog bg-popover text-ink sm:max-w-lg"
+                : "bg-popover text-ink sm:max-w-lg"
         }
       >
         <DialogHeader>

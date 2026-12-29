@@ -483,3 +483,83 @@
     line-height: 1.3;
   }
 }
+
+/* Keep the permit sequence inside the viewport, including the longer exam rules. */
+.permit-scene {
+  --panel-height: 650px;
+  align-content: center;
+  padding-block: 0;
+}
+
+.permit-scene.dean-office-scene {
+  --panel-height: 750px;
+}
+
+.permit-scene.elements-scene {
+  --panel-height: 720px;
+}
+
+.permit-scene .exam-panel {
+  width: max(600px, 44vw);
+  max-width: none;
+  zoom: min(1, tan(atan2(44vw, 600px)), tan(atan2(96svh, var(--panel-height))));
+}
+
+@media (width < 64rem) {
+  .permit-scene {
+    gap: 0.5rem;
+    justify-items: center;
+  }
+
+  .permit-scene figure {
+    width: fit-content;
+  }
+
+  .permit-scene figure img {
+    max-height: 24svh;
+  }
+
+  .permit-scene .exam-panel {
+    zoom: min(1, tan(atan2(100vw - 64px, 600px)), tan(atan2(72svh, var(--panel-height))));
+  }
+}
+
+@media (width < 40rem) {
+  .permit-scene {
+    --panel-height: 710px;
+  }
+
+  .permit-scene.dean-office-scene,
+  .permit-scene.elements-scene {
+    --panel-height: 890px;
+  }
+
+  .permit-scene .exam-panel {
+    width: 420px;
+    zoom: min(1, tan(atan2(100vw - 20px, 420px)), tan(atan2(72svh, var(--panel-height))));
+  }
+}
+
+@media (width < 64rem) and (orientation: landscape) {
+  .permit-scene {
+    grid-template-columns: 36% 1fr;
+    align-items: center;
+  }
+
+  .permit-scene figure {
+    align-self: end;
+  }
+
+  .permit-scene figure img {
+    max-height: 100svh;
+  }
+
+  .permit-scene .exam-panel {
+    width: 600px;
+    zoom: min(1, tan(atan2(64vw - 50px, 600px)), tan(atan2(96svh, var(--panel-height))));
+  }
+}
+
+.permit-dialog {
+  zoom: min(1, tan(atan2(100svh, 450px)));
+}

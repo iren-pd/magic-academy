@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 function nextLabel(examNumber: number, examId: string): string {
   if (examId === "artifacts") return "На следующую кафедру";
   if (examNumber < 7) return "Следующая кафедра";
-  if (examNumber === 7) return "К поиску допуска";
+  if (examNumber === 7) return "На следующую кафедру";
   return "К директору Академии";
 }
 
@@ -68,6 +68,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
         className={cn(
           "exam-scene relative grid min-h-svh w-full content-start grid-cols-1 items-start gap-4 overflow-clip py-6 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:items-center lg:gap-[clamp(24px,3vw,56px)] lg:py-8 lg:[align-content:safe_center]",
           exam.id === "alchemy" && "exam-scene-alchemy",
+          exam.id === "elements" && "permit-scene elements-scene",
           wideScene &&
             "exam-scene-intuition h-svh max-h-svh overflow-hidden py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,44vw)] lg:py-0 lg:pr-[clamp(24px,3vw,56px)]",
         )}

@@ -46,6 +46,7 @@ function ensureExamStarted(examId: string, at = Date.now()) {
 
 function completeExam(examId: string) {
   updateGameState((current) => {
+    if (examId === "elements" && !current.specialCompleted) return current;
     if (current.completedExamIds.includes(examId)) return current;
     return {
       ...current,
@@ -60,7 +61,7 @@ function advanceAfterExam(examIndex: number) {
       return { ...current, screen: "exam", currentExamIndex: examIndex + 1 };
     }
     if (examIndex === 6) {
-      return { ...current, screen: "special" };
+      return { ...current, screen: "fire-intro" };
     }
     return { ...current, screen: "graduation", graduated: true };
   });
@@ -91,12 +92,12 @@ function jumpToExam(index: number) {
   if (index < 0 || index >= exams.length) return;
   updateGameState((current) => ({
     ...current,
-    screen: "exam",
+    screen: exams[index]?.id === "elements" && !current.specialCompleted ? "fire-intro" : "exam",
     currentExamIndex: index,
   }));
 }
 
-function jumpToScreen(screen: "welcome" | "special" | "graduation") {
+function jumpToScreen(screen: "welcome" | "fire-intro" | "special" | "graduation") {
   updateGameState((current) => ({
     ...current,
     screen,

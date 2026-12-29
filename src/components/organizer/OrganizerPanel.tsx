@@ -29,6 +29,7 @@ type PendingReset = "exam" | "all" | null;
 const screenLabels = {
   welcome: "Приветствие",
   exam: "Экзамен",
+  "fire-intro": "Встреча с Пламеневым",
   special: "Поиск допуска",
   graduation: "Выпуск",
 } as const;
@@ -155,6 +156,9 @@ export function OrganizerPanel() {
             <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToScreen("welcome"))}>
               На приветствие
             </Button>
+            <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToScreen("fire-intro"))}>
+              К встрече с Пламеневым
+            </Button>
             <Button type="button" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToScreen("special"))}>
               К допуску
             </Button>
@@ -229,7 +233,7 @@ export function OrganizerPanel() {
                     <Button type="button" size="sm" variant="outline" className="border-gold/40 text-ink" onClick={() => openScene(() => progress.jumpToExam(index))}>
                       Перейти
                     </Button>
-                    <Button type="button" size="sm" variant="outline" className="border-gold/40 text-ink" onClick={() => progress.markExamCompleted(exam.id)} disabled={done}>
+                    <Button type="button" size="sm" variant="outline" className="border-gold/40 text-ink" onClick={() => progress.markExamCompleted(exam.id)} disabled={done || (exam.id === "elements" && !state.specialCompleted)}>
                       Отметить сданным
                     </Button>
                   </div>

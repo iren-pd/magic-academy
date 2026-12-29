@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { ProfessorScene } from "@/components/characters/ProfessorScene";
 import { ExamFloatingHeader } from "@/components/exams/ExamFloatingHeader";
-import { ApprovedStamp } from "@/components/layout/ApprovedStamp";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { secretaryPortrait, specialActivity } from "@/data/specialActivity";
+import { fireIntro, secretaryPortrait, specialActivity } from "@/data/specialActivity";
 import { useGameProgress } from "@/hooks/useGameProgress";
 import { matchesCode } from "@/lib/answerValidation";
 import { animateEntrance, shakeElement } from "@/lib/motion";
@@ -25,10 +24,13 @@ const schema = z.object({
   answer: z.string().trim().min(1, "Введите регистрационный номер допуска.").max(32, "Номер слишком длинный."),
 });
 
-const speechParagraphs = specialActivity.speech.split("\n\n");
+const secretarySpeech = specialActivity.speech.split("\n\n");
 
 export function SpecialActivityPage() {
-  const { state, completeSpecial, continueToElementsExam } = useGameProgress();
+  const { state, completeSpecial, continueToElementsExam, jumpToScreen } = useGameProgress();
+  const intro = state.screen === "fire-intro";
+  const portrait = intro ? fireIntro.portrait : secretaryPortrait;
+  const speechParagraphs = intro ? fireIntro.speech : secretarySpeech;
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -49,16 +51,17 @@ export function SpecialActivityPage() {
 
   return (
     <div ref={rootRef} className="relative h-svh max-h-svh overflow-hidden">
-      <ExamFloatingHeader examId={specialActivity.id} kicker="Перед последней кафедрой" />
+      <ExamFloatingHeader examId={intro ? fireIntro.id : specialActivity.id} kicker="Перед последней кафедрой" />
       <main
         id="main"
         className={cn(
           "exam-scene relative grid h-svh max-h-svh w-full content-start grid-cols-1 items-start gap-4 overflow-hidden py-4 lg:items-center lg:gap-[clamp(24px,3vw,56px)] lg:[align-content:safe_center]",
-          "exam-scene-intuition lg:grid-cols-[minmax(0,1fr)_minmax(0,44vw)] lg:py-0 lg:pr-[clamp(24px,3vw,56px)]",
+          !intro && "dean-office-scene",
+          "permit-scene exam-scene-intuition lg:grid-cols-[minmax(0,1fr)_minmax(0,44vw)] lg:py-0 lg:pr-[clamp(24px,3vw,56px)]",
         )}
       >
         <div aria-hidden="true" className="hidden lg:block" />
-        <ProfessorScene portrait={secretaryPortrait} />
+        <ProfessorScene portrait={portrait} />
         <section
           className={cn(
             "exam-panel flex h-auto max-h-none w-full min-w-0 flex-col overflow-visible rounded-[1.75rem] border border-[#D7AD62] bg-[rgba(255,248,236,0.96)] text-[#493B35] shadow-[0_18px_40px_rgba(73,59,53,0.14)] lg:justify-self-end",
@@ -66,12 +69,14 @@ export function SpecialActivityPage() {
           )}
         >
           <div data-enter="right" className="exam-copy shrink-0">
-            <p className="text-[12px] tracking-[0.18em] text-[#7D263C] uppercase sm:text-[13px]">Объявление деканата</p>
+            <p className="text-[12px] tracking-[0.18em] text-[#7D263C] uppercase sm:text-[13px]">
+              {intro ? fireIntro.department : "Объявление деканата"}
+            </p>
             <h1 className="mt-2 font-display text-[clamp(2rem,2.5vw,2.5rem)] leading-[0.98] text-[#7D263C]">
-              {specialActivity.title}
+              {intro ? fireIntro.title : specialActivity.title}
             </h1>
             <p className="mt-2 text-[clamp(0.94rem,1.05vw,1.06rem)] leading-snug text-[#31745A]">
-              {secretaryPortrait.name}, {secretaryPortrait.title}
+              {portrait.name}, {portrait.title}
             </p>
             <blockquote className="mt-2 font-display text-[clamp(1.06rem,1.25vw,1.2rem)] leading-relaxed text-[#3A241C]">
               {speechParagraphs.map((paragraph, index) => (
@@ -81,46 +86,38 @@ export function SpecialActivityPage() {
               ))}
             </blockquote>
           </div>
-          <div data-enter="fade" className="min-h-0 shrink-0">
-            <div className="exam-instructions rounded-2xl border border-[#D7AD62]/70 bg-white/60 px-4 py-3.5 sm:px-5 sm:py-4">
-              <p className="text-[12px] tracking-[0.18em] text-[#7D263C] uppercase sm:text-[13px]">Задание деканата</p>
-              <ol className="mt-3 space-y-2.5">
-                {specialActivity.steps.map((step, index) => (
-                  <li key={step} className="grid grid-cols-[24px_minmax(0,1fr)] items-start gap-3">
-                    <span className="font-display text-xl leading-6 text-[#B52E43]">{index + 1}</span>
-                    <span className="min-w-0 text-[clamp(1rem,1.05vw,1.125rem)] leading-6 text-[#3A241C]">{step}</span>
-                  </li>
-                ))}
-              </ol>
+          {!intro && (
+            <div data-enter="fade" className="min-h-0 shrink-0">
+              <div className="exam-instructions rounded-2xl border border-[#D7AD62]/70 bg-white/60 px-4 py-3.5 sm:px-5 sm:py-4">
+                <p className="text-[12px] tracking-[0.18em] text-[#7D263C] uppercase sm:text-[13px]">Задание деканата</p>
+                <ol className="mt-3 space-y-2.5">
+                  {specialActivity.steps.map((step, index) => (
+                    <li key={step} className="grid grid-cols-[24px_minmax(0,1fr)] items-start gap-3">
+                      <span className="font-display text-xl leading-6 text-[#B52E43]">{index + 1}</span>
+                      <span className="min-w-0 text-[clamp(1rem,1.05vw,1.125rem)] leading-6 text-[#3A241C]">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
-          </div>
+          )}
           <div data-enter="up" className="exam-submit flex shrink-0 border-t border-[#D7AD62]/55 pt-3 sm:justify-end">
-            {found ? (
-              <Button
-                type="button"
-                variant="gold"
-                size="academy"
-                className="w-full sm:w-auto"
-                disabled={leaving}
-                onClick={goNext}
-              >
-                На последнюю кафедру
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                variant="gold"
-                size="academy"
-                className="w-full sm:w-auto"
-                onClick={() => setOpen(true)}
-              >
-                Проверить подлинность
-              </Button>
-            )}
+            <Button
+              type="button"
+              variant="gold"
+              size="academy"
+              className="w-full sm:w-auto"
+              disabled={leaving}
+              onClick={intro ? () => jumpToScreen("special") : found ? goNext : () => setOpen(true)}
+            >
+              {intro ? "Отправиться в деканат" : found ? "Вернуться к преподавателю" : "Проверить подлинность"}
+            </Button>
           </div>
         </section>
       </main>
-      <PermitDialog open={open} found={found} onOpenChange={setOpen} onAccept={completeSpecial} onNext={goNext} pending={leaving} />
+      {!intro && (
+        <PermitDialog open={open} found={found} onOpenChange={setOpen} onAccept={completeSpecial} onNext={goNext} pending={leaving} />
+      )}
     </div>
   );
 }
@@ -155,7 +152,7 @@ function PermitDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-popover text-ink sm:max-w-lg">
+      <DialogContent className="permit-dialog bg-popover text-ink sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="pr-8 font-display text-3xl text-ink">{title}</DialogTitle>
           {found || failure?.kind === "invalid" ? null : (
@@ -166,12 +163,11 @@ function PermitDialog({
         </DialogHeader>
         {found ? (
           <div className="flex flex-col items-center gap-4 py-2 text-center">
-            <ApprovedStamp />
             <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
               {specialActivity.successMessage}
             </DialogDescription>
             <Button type="button" variant="gold" size="academy" onClick={onNext} disabled={pending}>
-              На последнюю кафедру
+              Вернуться к преподавателю
             </Button>
           </div>
         ) : (

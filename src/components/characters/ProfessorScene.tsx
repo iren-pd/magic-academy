@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { ProfessorStandIn } from "@/components/characters/ProfessorStandIn";
 import { resolveAsset } from "@/data/assets";
 import { getCharacter } from "@/data/characters";
@@ -54,12 +54,11 @@ export function ProfessorScene(props: { professorId: ProfessorId } | { portrait:
   return (
     <figure
       data-enter="left"
+      style={portrait ? ({ "--portrait-ratio": portrait.width / portrait.height } as CSSProperties) : undefined}
       className={cn(
         "pointer-events-none relative z-10 mx-auto w-full min-w-0 max-w-full lg:absolute lg:left-0 lg:mx-0 lg:h-auto",
-        portrait?.width === 1242
-          ? "lg:bottom-0 lg:w-[min(34vw,calc(100svh*1242/1266))] lg:[aspect-ratio:1242/1266]"
-          : portrait
-            ? "lg:bottom-0 lg:w-[min(34vw,calc(100svh*1193/1319))] lg:[aspect-ratio:1193/1319]"
+        portrait
+          ? "lg:bottom-0 lg:w-[min(34vw,calc(100svh*var(--portrait-ratio)))] lg:[aspect-ratio:var(--portrait-ratio)]"
           : intuition
             ? "lg:bottom-0 lg:w-[min(34vw,calc(100svh*1184/1328))] lg:[aspect-ratio:1184/1328]"
             : elements
