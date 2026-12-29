@@ -76,9 +76,7 @@ export function SpecialActivityPage() {
             <blockquote className="mt-2 font-display text-[clamp(1.06rem,1.25vw,1.2rem)] leading-relaxed text-[#3A241C]">
               {speechParagraphs.map((paragraph, index) => (
                 <p key={paragraph} className={index === 0 ? undefined : "mt-2"}>
-                  {index === 0 ? "«" : null}
                   {paragraph}
-                  {index === speechParagraphs.length - 1 ? "»" : null}
                 </p>
               ))}
             </blockquote>
@@ -170,38 +168,33 @@ function PermitDialog({
           <div className="flex flex-col items-center gap-4 py-2 text-center">
             <ApprovedStamp />
             <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
-              «{specialActivity.successMessage}»
+              {specialActivity.successMessage}
             </DialogDescription>
             <Button type="button" variant="gold" size="academy" onClick={onNext} disabled={pending}>
               На последнюю кафедру
             </Button>
           </div>
         ) : (
-          <>
-            {failure?.kind === "invalid" ? (
-              <DialogDescription className="font-display text-lg leading-snug text-ink">«{failure.message}»</DialogDescription>
-            ) : null}
-            <PermitForm
-              key={attempt}
-              formRef={formRef}
-              message={failure?.kind === "unknown" ? specialActivity.unknownMessage : null}
-              lock={lock}
-              onInvalid={(message) => {
-                setFailure({ kind: "invalid", message });
-                shakeElement(formRef.current);
-              }}
-              onUnknown={() => {
-                setFailure({ kind: "unknown" });
-                shakeElement(formRef.current);
-              }}
-              onAccept={() => {
-                if (lock.current) return;
-                lock.current = true;
-                setFailure(null);
-                onAccept();
-              }}
-            />
-          </>
+          <PermitForm
+            key={attempt}
+            formRef={formRef}
+            failure={failure}
+            lock={lock}
+            onInvalid={(message) => {
+              setFailure({ kind: "invalid", message });
+              shakeElement(formRef.current);
+            }}
+            onUnknown={() => {
+              setFailure({ kind: "unknown" });
+              shakeElement(formRef.current);
+            }}
+            onAccept={() => {
+              if (lock.current) return;
+              lock.current = true;
+              setFailure(null);
+              onAccept();
+            }}
+          />
         )}
       </DialogContent>
     </Dialog>
@@ -212,14 +205,14 @@ type PermitFailure = { kind: "invalid"; message: string } | { kind: "unknown" } 
 
 function PermitForm({
   formRef,
-  message,
+  failure,
   lock,
   onInvalid,
   onUnknown,
   onAccept,
 }: {
   formRef: RefObject<HTMLFormElement | null>;
-  message: string | null;
+  failure: PermitFailure;
   lock: RefObject<boolean>;
   onInvalid: (message: string) => void;
   onUnknown: () => void;
@@ -270,9 +263,13 @@ function PermitForm({
           </p>
         ) : null}
       </div>
-      {message ? (
+      {failure?.kind === "invalid" ? (
+        <DialogDescription role="alert" className="text-sm leading-relaxed text-burgundy">
+          {failure.message}
+        </DialogDescription>
+      ) : failure?.kind === "unknown" ? (
         <p role="alert" className="text-sm leading-relaxed text-burgundy">
-          {message}
+          {specialActivity.unknownMessage}
         </p>
       ) : null}
       <Button type="submit" variant="gold" size="academy" className="w-full">

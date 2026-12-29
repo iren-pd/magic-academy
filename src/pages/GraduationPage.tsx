@@ -111,16 +111,14 @@ export function GraduationPage() {
             <blockquote className="mt-1.5 font-display text-[clamp(0.92rem,1vw,1.02rem)] leading-snug text-[#3A241C]">
               {speech.map((paragraph, index) => (
                 <p key={paragraph} className={index === 0 ? undefined : "mt-1.5"}>
-                  {index === 0 ? "«" : null}
                   {paragraph}
-                  {index === speech.length - 1 ? "»" : null}
                 </p>
               ))}
             </blockquote>
           </div>
           <div className="shrink-0 rounded-2xl border border-[#D7AD62]/70 bg-white/60 px-4 py-2.5">
             <p className="text-[12px] tracking-[0.18em] text-[#7D263C] uppercase">Ваши дипломы</p>
-            <p className="mt-1.5 font-display text-[clamp(0.92rem,1vw,1.02rem)] leading-snug text-[#3A241C]">«{diploma}»</p>
+            <p className="mt-1.5 font-display text-[clamp(0.92rem,1vw,1.02rem)] leading-snug text-[#3A241C]">{diploma}</p>
           </div>
         </section>
       </main>

@@ -100,12 +100,10 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
               {speechBody.length > 1
                 ? speechBody.map((paragraph, index) => (
                     <p key={paragraph} className={index === 0 ? undefined : compact ? "mt-1.5" : "mt-2"}>
-                      {index === 0 ? "«" : null}
                       {paragraph}
-                      {index === speechBody.length - 1 ? "»" : null}
                     </p>
                   ))
-                : `«${speechBody[0] ?? professor.speech}»`}
+                : (speechBody[0] ?? professor.speech)}
             </blockquote>
           </div>
           <div data-enter="fade" className="min-h-0 shrink-0">
@@ -146,7 +144,7 @@ function ExamExperience({ examId, onAdvance }: { examId: string; onAdvance: () =
                         : "mt-2 text-sm leading-snug text-[#7D263C]"
                     }
                   >
-                    {index === 0 ? `«${part}»` : part}
+                    {part}
                   </p>
                 ))}
               </blockquote>

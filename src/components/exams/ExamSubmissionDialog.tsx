@@ -143,7 +143,7 @@ export function ExamSubmissionDialog({
             <div className="flex flex-col items-center gap-4 py-2 text-center">
               <ApprovedStamp />
               <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
-                «Великолепно! Все свечи, кажется, пережили эксперимент, кабинет всё ещё стоит, а у Рыжика остались усы. Экзамен сдан! Поздравляю, вы успешно завершили обучение в Академии новогоднего волшебства!»
+                Великолепно! Все свечи, кажется, пережили эксперимент, кабинет всё ещё стоит, а у Рыжика остались усы. Экзамен сдан! Поздравляю, вы успешно завершили обучение в Академии новогоднего волшебства!
               </DialogDescription>
               <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
                 {nextLabel(exam)}
@@ -153,7 +153,7 @@ export function ExamSubmissionDialog({
             <div className="flex flex-col items-center gap-4 py-2 text-center">
               <ApprovedStamp />
               <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
-                «Великолепно! Артефакты восстановлены, послание расшифровано, а моя репутация спасена! Превосходная работа, студенты. Экзамен сдан!»
+                Великолепно! Артефакты восстановлены, послание расшифровано, а моя репутация спасена! Превосходная работа, студенты. Экзамен сдан!
               </DialogDescription>
               <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
                 {nextLabel(exam)}
@@ -163,7 +163,7 @@ export function ExamSubmissionDialog({
             <div className="flex flex-col items-center gap-4 py-2 text-center">
               <ApprovedStamp />
               <DialogDescription className="text-center font-display text-lg leading-snug text-ink">
-                «Поразительно! Ваша интуиция действительно обладает магической силой. Экзамен сдан!»
+                Поразительно! Ваша интуиция действительно обладает магической силой. Экзамен сдан!
               </DialogDescription>
               <Button type="button" variant="gold" size="academy" onClick={goNext} disabled={leaving}>
                 {nextLabel(exam)}
